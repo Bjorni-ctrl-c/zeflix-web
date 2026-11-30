@@ -204,7 +204,7 @@ class PublicController extends Controller
             'slug' => $film->slug,
             'synopsis' => $film->synopsis,
             'genre' => $film->genre ?? 'Film',
-            'duration' => $film->duration_minutes ? $film->duration_minutes.'m' : '',
+            'duration' => $film->formattedDuration(),
             'access' => $film->access,
             'match_rate' => $film->match_rate ?? 95,
             'age_rating' => $film->age_rating ?? '13+',

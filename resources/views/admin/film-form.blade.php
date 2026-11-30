@@ -23,7 +23,26 @@
     <p class="field-hint form-grid__wide">Poster {{ str_starts_with($film->poster_url, 'local:') ? 'lokal' : 'R2' }} saat ini: {{ $film->poster_url }}. Unggah file baru untuk menggantinya.</p>
     @endif
     <label class="form-grid__wide">Atau URL poster publik<input type="url" name="poster_url" value="{{ old('poster_url', str_starts_with((string) $film->poster_url, 'http') ? $film->poster_url : '') }}" placeholder="https://..."><span class="field-hint">Opsional, untuk mempertahankan poster eksternal lama. File yang diunggah di atas akan diprioritaskan.</span></label>
-    <label>Durasi (menit)<input type="number" name="duration_minutes" value="{{ old('duration_minutes', $film->duration_minutes ?? 0) }}" required></label>
+    @php
+      $curHours = intdiv((int) ($film->duration_minutes ?? 0), 60);
+      $curMinutes = ((int) ($film->duration_minutes ?? 0)) % 60;
+      $curSeconds = (int) ($film->duration_seconds ?? 0);
+    @endphp
+    <div class="form-grid__wide">
+      <label style="margin-bottom:.35rem;">Durasi Film <span class="field-hint">(Jam · Menit · Detik)</span></label>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;">
+        <label style="font-size:.78rem;font-weight:500;color:#bbb;">Jam
+          <input type="number" name="duration_hours" id="inp-dur-h" min="0" max="24" value="{{ old('duration_hours', $curHours) }}" required>
+        </label>
+        <label style="font-size:.78rem;font-weight:500;color:#bbb;">Menit
+          <input type="number" name="duration_minutes_part" id="inp-dur-m" min="0" max="59" value="{{ old('duration_minutes_part', $curMinutes) }}" required>
+        </label>
+        <label style="font-size:.78rem;font-weight:500;color:#bbb;">Detik
+          <input type="number" name="duration_seconds" id="inp-dur-s" min="0" max="59" value="{{ old('duration_seconds', $curSeconds) }}">
+        </label>
+      </div>
+      <span class="field-hint" id="dur-preview" style="display:block;margin-top:.35rem;"></span>
+    </div>
     <label>Akses<select name="access">@foreach(['premium','free'] as $o)<option value="{{ $o }}" @selected(old('access', $film->access)===$o)>{{ $o === 'free' ? 'Gratis' : 'Premium' }}</option>@endforeach</select></label>
     <label>Status<select name="status">@foreach(['draft','published','hidden','archived'] as $o)<option value="{{ $o }}" @selected(old('status', $film->status)===$o)>{{ ucfirst($o) }}</option>@endforeach</select></label>
     <label class="form-grid__wide">Sumber video<select name="video_provider">@foreach(['r2'=>'Cloudflare R2 (nama file, mis. films/judul.mp4)','youtube'=>'YouTube (ID video)','mp4'=>'MP4 (URL)','hls'=>'HLS .m3u8 (URL)'] as $k=>$l)<option value="{{ $k }}" @selected(old('video_provider', $film->video_provider)===$k)>{{ $l }}</option>@endforeach</select></label>
@@ -32,4 +51,25 @@
   </div>
   <div class="form-actions"><a class="btn btn--outline" href="{{ route('admin.films.index') }}">Batal</a><button class="btn btn--primary">Simpan film</button></div>
 </form>
+<script>
+  (function() {
+    const h = document.getElementById('inp-dur-h');
+    const m = document.getElementById('inp-dur-m');
+    const s = document.getElementById('inp-dur-s');
+    const preview = document.getElementById('dur-preview');
+    function updatePreview() {
+      if (!preview) return;
+      const parts = [];
+      const hv = parseInt(h?.value || 0, 10);
+      const mv = parseInt(m?.value || 0, 10);
+      const sv = parseInt(s?.value || 0, 10);
+      if (hv > 0) parts.push(hv + ' jam');
+      if (mv > 0) parts.push(mv + ' menit');
+      if (sv > 0) parts.push(sv + ' detik');
+      preview.textContent = parts.length ? 'Tampil ke pengguna: ' + parts.join(' ') : 'Durasi belum diisi (tidak ditampilkan)';
+    }
+    [h, m, s].forEach(el => el && el.addEventListener('input', updatePreview));
+    updatePreview();
+  })();
+</script>
 @endsection

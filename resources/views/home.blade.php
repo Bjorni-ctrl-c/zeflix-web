@@ -22,8 +22,8 @@ $isInWatchlist = in_array($featured->id, $watchlistIds ?? []);
       <div class="netflix-billboard__meta">
         <span class="age-badge">{{ $featured->age_rating ?? '16+' }}</span>
         <span class="quality-badge">{{ $featured->quality ?? '4K UHD' }}</span>
-        @if($featured->duration_minutes)
-        <span class="duration">{{ $featured->duration_minutes }} menit</span>
+        @if($featured->formattedDuration())
+        <span class="duration">{{ $featured->formattedDuration() }}</span>
         @endif
         <span class="badge {{ $featured->access === 'free' ? 'badge--free' : 'badge--premium' }}">
           {{ $featured->access === 'free' ? 'Gratis' : 'Premium' }}

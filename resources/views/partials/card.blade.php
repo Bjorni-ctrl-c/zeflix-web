@@ -73,8 +73,8 @@ $progressPercent = isset($progress) ? $progress->progress_percent : ($f->watchPr
     <a class="film-card__title js-quick-view" href="{{ route('film', $f) }}" data-slug="{{ $f->slug }}">{{ $f->title }}</a>
     <div class="film-card__meta">
       <span>{{ $f->genre }}</span>
-      @if($f->duration_minutes)
-      <span>{{ $f->duration_minutes }}m</span>
+      @if($f->formattedDuration(true))
+      <span>{{ $f->formattedDuration(true) }}</span>
       @endif
     </div>
   </div>

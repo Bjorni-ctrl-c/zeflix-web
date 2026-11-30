@@ -17,6 +17,8 @@ class Film extends Model
         'is_featured' => 'boolean',
         'match_rate' => 'integer',
         'views_count' => 'integer',
+        'duration_minutes' => 'integer',
+        'duration_seconds' => 'integer',
     ];
 
     public function scopePublished($q)
@@ -110,5 +112,35 @@ class Film extends Model
         }
 
         return Storage::disk('r2-posters')->temporaryUrl($this->poster_url, now()->addMinutes(30));
+    }
+
+    public function totalDurationSeconds(): int
+    {
+        return ((int) $this->duration_minutes * 60) + (int) ($this->duration_seconds ?? 0);
+    }
+
+    public function formattedDuration(bool $compact = false): string
+    {
+        $totalMinutes = (int) $this->duration_minutes;
+        $hours = intdiv($totalMinutes, 60);
+        $minutes = $totalMinutes % 60;
+        $seconds = (int) ($this->duration_seconds ?? 0);
+
+        if ($hours === 0 && $minutes === 0 && $seconds === 0) {
+            return '';
+        }
+
+        $parts = [];
+        if ($hours > 0) {
+            $parts[] = $compact ? "{$hours}j" : "{$hours} jam";
+        }
+        if ($minutes > 0) {
+            $parts[] = $compact ? "{$minutes}m" : "{$minutes} menit";
+        }
+        if ($seconds > 0) {
+            $parts[] = $compact ? "{$seconds}d" : "{$seconds} detik";
+        }
+
+        return implode(' ', $parts);
     }
 }

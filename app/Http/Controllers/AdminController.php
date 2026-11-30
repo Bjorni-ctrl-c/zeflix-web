@@ -9,6 +9,7 @@ use App\Models\Subscription;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -90,7 +91,10 @@ class AdminController extends Controller
             'poster_url' => 'nullable|url|max:500',
             'poster_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|extensions:jpg,jpeg,png,webp|max:4096',
             'genre' => 'nullable|string|max:80|exists:genres,name',
-            'duration_minutes' => 'required|integer|min:0|max:600',
+            'duration_minutes' => 'nullable|integer|min:0|max:1440',
+            'duration_hours' => 'nullable|integer|min:0|max:24',
+            'duration_minutes_part' => 'nullable|integer|min:0|max:59',
+            'duration_seconds' => 'nullable|integer|min:0|max:59',
             'access' => 'required|in:free,premium',
             'status' => 'required|in:draft,published,hidden,archived',
             'video_provider' => 'required|in:youtube,mp4,hls,r2',
@@ -100,6 +104,19 @@ class AdminController extends Controller
             'video_ref.required_if' => 'Isi ID atau URL video sebelum menerbitkan film.',
             'rights_note.required_if' => 'Isi catatan hak penggunaan sebelum menerbitkan film.',
         ]);
+
+        if ($r->hasAny(['duration_hours', 'duration_minutes_part'])) {
+            $d['duration_minutes'] = ((int) ($d['duration_hours'] ?? 0) * 60) + (int) ($d['duration_minutes_part'] ?? 0);
+        } else {
+            $d['duration_minutes'] = (int) ($d['duration_minutes'] ?? 0);
+        }
+        unset($d['duration_hours'], $d['duration_minutes_part']);
+
+        if (Schema::hasColumn('films', 'duration_seconds')) {
+            $d['duration_seconds'] = (int) ($d['duration_seconds'] ?? 0);
+        } else {
+            unset($d['duration_seconds']);
+        }
         if ($d['video_provider'] === 'youtube' && filled($d['video_ref'])) {
             $youtubeVideoId = Film::extractYoutubeVideoId($d['video_ref']);
 

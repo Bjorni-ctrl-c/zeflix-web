@@ -23,8 +23,8 @@ $quality = $film->quality ?? '4K UHD';
       <div class="film-meta">
         <span class="age-badge">{{ $ageRating }}</span>
         <span class="quality-badge">{{ $quality }}</span>
-        @if($film->duration_minutes)
-          <span>{{ $film->duration_minutes }} menit</span>
+        @if($film->formattedDuration())
+          <span>{{ $film->formattedDuration() }}</span>
         @endif
         @if($film->genre)
           <span class="film-meta__genre">{{ $film->genre }}</span>

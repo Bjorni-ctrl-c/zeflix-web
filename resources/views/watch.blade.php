@@ -62,8 +62,8 @@
     <div class="watch-badges">
       <span class="age-badge">{{ $film->age_rating ?? '16+' }}</span>
       <span class="quality-badge">{{ $film->quality ?? '4K' }}</span>
-      @if($film->duration_minutes)
-      <span>{{ $film->duration_minutes }} menit</span>
+      @if($film->formattedDuration())
+      <span>{{ $film->formattedDuration() }}</span>
       @endif
     </div>
     <p class="watch-synopsis">{{ $film->synopsis }}</p>
@@ -130,7 +130,7 @@
   // 2. YouTube IFrame Tracking via postMessage or periodic estimate
   let ytInterval = null;
   let simulatedSeconds = initialSeconds;
-  const durationEst = {{ ($film->duration_minutes ?: 20) * 60 }};
+  const durationEst = {{ $film->totalDurationSeconds() ?: (20 * 60) }};
 
   ytInterval = setInterval(function() {
     simulatedSeconds += 10;
