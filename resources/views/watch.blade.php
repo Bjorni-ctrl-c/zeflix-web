@@ -65,6 +65,9 @@
       @if($film->formattedDuration())
       <span>{{ $film->formattedDuration() }}</span>
       @endif
+      @if(($reviewCount ?? 0) > 0)
+      <span style="color:#f5c518;font-weight:700;">★ {{ number_format((float) $avgRating, 1) }} ({{ $reviewCount }})</span>
+      @endif
       <button type="button" class="btn btn--small btn--outline js-open-report" style="margin-left:auto;">
         Laporkan Kendala / Masukan
       </button>
@@ -77,6 +80,8 @@
       <button type="button" class="synopsis-toggle js-synopsis-toggle" data-target="watch-synopsis-text" aria-expanded="false">Baca selengkapnya</button>
     @endif
   </div>
+
+  @include('partials.reviews-section')
 </section>
 
 {{-- Progress Tracking Script --}}

@@ -266,29 +266,14 @@ class PublicController extends Controller
 
         $watchlistIds = $user ? $user->watchlistFilms()->pluck('films.id')->all() : [];
 
-        $reviews = collect();
-        $avgRating = null;
-        $reviewCount = 0;
-        $userReview = null;
-        if (Schema::hasTable('film_reviews')) {
-            $reviews = $film->reviews()->with('user')->latest()->take(20)->get();
-            $reviewCount = $film->reviews()->count();
-            $avgRating = $reviewCount > 0 ? round((float) $film->reviews()->avg('rating'), 1) : null;
-            $userReview = $user ? $film->reviews()->where('user_id', $user->id)->first() : null;
-        }
-
-        return view('film', [
+        return view('film', array_merge([
             'film' => $film,
             'can' => $film->canBeWatchedBy($user),
             'inWatchlist' => $inWatchlist,
             'progress' => $progress,
             'similar' => $similar,
             'watchlistIds' => $watchlistIds,
-            'reviews' => $reviews,
-            'avgRating' => $avgRating,
-            'reviewCount' => $reviewCount,
-            'userReview' => $userReview,
-        ]);
+        ], $this->reviewDataFor($film, $user)));
     }
 
     public function watch(Film $film, Request $r)
@@ -298,12 +283,29 @@ class PublicController extends Controller
             return redirect()->route('film', $film)->with('err', 'Film ini khusus pelanggan aktif.');
         }
 
-        $progress = $r->user() ? $r->user()->getWatchProgress($film) : null;
+        $user = $r->user();
+        $progress = $user ? $user->getWatchProgress($film) : null;
 
-        return view('watch', [
+        return view('watch', array_merge([
             'film' => $film,
             'progress' => $progress,
-        ]);
+        ], $this->reviewDataFor($film, $user)));
+    }
+
+    private function reviewDataFor(Film $film, ?\App\Models\User $user): array
+    {
+        if (! Schema::hasTable('film_reviews')) {
+            return ['reviews' => collect(), 'avgRating' => null, 'reviewCount' => 0, 'userReview' => null];
+        }
+
+        $reviewCount = $film->reviews()->count();
+
+        return [
+            'reviews' => $film->reviews()->with('user')->latest()->take(20)->get(),
+            'reviewCount' => $reviewCount,
+            'avgRating' => $reviewCount > 0 ? round((float) $film->reviews()->avg('rating'), 1) : null,
+            'userReview' => $user ? $film->reviews()->where('user_id', $user->id)->first() : null,
+        ];
     }
 
     public function account(Request $r)
