@@ -62,11 +62,15 @@ class AdminController extends Controller
 
         try {
             $film = Film::create($payload);
-            $this->syncGenres($film, $genreNames);
+            $genreSynced = $this->syncGenres($film, $genreNames);
             if ($film->is_featured) {
                 Film::where('id', '!=', $film->id)->where('is_featured', true)->update(['is_featured' => false]);
             }
             AuditLog::record('FILM_CREATE', "Menerbitkan film baru '{$film->title}' (status: {$film->status})");
+
+            if (! $genreSynced && count($genreNames) > 1) {
+                return redirect()->route('admin.films.index')->with('err', 'Film disimpan, tetapi tabel multi-genre belum dimigrasi. Buka /up/migrate?secret=zeflixrahasia123 terlebih dahulu.');
+            }
 
             return redirect()->route('admin.films.index')->with('ok', 'Film disimpan.');
         } catch (\Throwable $e) {
@@ -84,11 +88,15 @@ class AdminController extends Controller
 
         try {
             $film->update($payload);
-            $this->syncGenres($film, $genreNames);
+            $genreSynced = $this->syncGenres($film, $genreNames);
             if ($film->is_featured) {
                 Film::where('id', '!=', $film->id)->where('is_featured', true)->update(['is_featured' => false]);
             }
             AuditLog::record('FILM_UPDATE', "Memperbarui film '{$film->title}' (status: {$film->status})");
+
+            if (! $genreSynced && count($genreNames) > 1) {
+                return redirect()->route('admin.films.index')->with('err', 'Film diperbarui, tetapi hanya 1 genre tersimpan karena tabel multi-genre belum dimigrasi. Buka /up/migrate?secret=zeflixrahasia123 terlebih dahulu.');
+            }
 
             return redirect()->route('admin.films.index')->with('ok', 'Film diperbarui.');
         } catch (\Throwable $e) {
@@ -297,10 +305,10 @@ class AdminController extends Controller
         return $d;
     }
 
-    private function syncGenres(Film $film, array $genreNames): void
+    private function syncGenres(Film $film, array $genreNames): bool
     {
         if (! Schema::hasTable('film_genre')) {
-            return;
+            return false;
         }
 
         $ids = empty($genreNames)
@@ -308,5 +316,7 @@ class AdminController extends Controller
             : Genre::whereIn('name', $genreNames)->pluck('id')->all();
 
         $film->genres()->sync($ids);
+
+        return true;
     }
 }
