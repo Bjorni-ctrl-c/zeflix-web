@@ -7,10 +7,15 @@ Zeflix adalah aplikasi web streaming film pendek (*Subscription Video On Demand*
 ## 🚀 Fitur Utama
 
 - **Katalog & Streaming Film**:
-  - Filter genre, pencarian judul, dan pengurutan (Terbaru & Populer).
+  - Pencarian judul film (*case-insensitive*), filter **multi-genre** (1 film dapat memiliki lebih dari 1 genre), dan pengurutan (Film Terbaru, Rating Tertinggi, Paling Populer).
+  - Baris beranda **Film Pilihan** (*banner* utama), **Top 10**, **Film Top Rating**, **Lanjutkan Menonton**, **Daftar Saya**, dan pengelompokan per genre.
   - Quick-view popup modal saat mengklik poster di katalog.
   - Dukungan video fleksibel: YouTube Unlisted, direct MP4/HLS, dan Cloudflare R2 private signed URL.
-  - Pemutar video dengan pencatatan durasi tontonan (*Watch Progress*) otomatis.
+  - Pemutar video dengan pencatatan durasi tontonan (*Watch Progress*) otomatis dan format durasi Jam/Menit/Detik.
+- **Rating, Ulasan & Laporan Penonton**:
+  - Penonton dapat memberi rating bintang 1–5 dan ulasan langsung di halaman detail maupun halaman tonton (1 akun = 1 ulasan per film, bisa diperbarui kapan saja).
+  - Daftar akun yang memberi rating tampil lengkap dengan nama, inisial avatar, dan waktu ulasan.
+  - Tombol **Laporkan Kendala / Masukan** untuk melaporkan video rusak, audio tidak sinkron, atau masukan langsung ke admin.
 - **Daftar Saya (Watchlist)**:
   - Bookmark film favorit dengan 1-klik AJAX tanpa reload halaman.
 - **Pembayaran Sekali Bayar (Midtrans)**:
@@ -18,15 +23,15 @@ Zeflix adalah aplikasi web streaming film pendek (*Subscription Video On Demand*
   - Akses seluruh katalog premium terbuka otomatis setelah status pembayaran berhasil.
 - **Panel Administrator**:
   - Ringkasan statistik (total film, pengguna, pelanggan aktif, pendapatan kotor).
-  - Manajemen katalog film (Create, Read, Update, Delete).
+  - Manajemen katalog film (Create, Read, Update, Delete), multi-genre, durasi Jam/Menit/Detik, dan toggle **Film Pilihan** untuk banner utama.
   - Manajemen kategori genre dengan update berantai ke film terkait.
+  - Moderasi **Ulasan & Rating** penonton (edit/hapus) serta kotak masuk **Laporan Kendala** (tandai selesai/hapus).
   - Pemantauan riwayat transaksi dan data pengguna.
   - **Log Audit Administrator**: Rekam jejak seluruh aktivitas krusial, perubahan data, dan histori login/logout admin.
-- **Keamanan & Validasi**:
-  - Validasi ketat form pendaftaran dan login (email wajib berdomain lengkap, pembatasan nama 3–50 karakter hanya huruf, password minimal 8 karakter).
-  - Regenerasi session ID saat login/register untuk mencegah *session fixation*.
-  - Proteksi CSRF (`@csrf`) pada seluruh form.
-  - Proteksi rute admin (`/admin`) dengan pengalihan intended URL dan penanganan error 403/404/500 kustom bertema Zeflix.
+- **UI/UX Responsif & Keamanan**:
+  - Antarmuka responsif untuk desktop maupun mobile (navigasi bawah mobile, kartu tabel adaptif, modal konfirmasi kustom).
+  - Validasi ketat form (email berdomain lengkap, nama 3–50 karakter huruf, password minimal 8 karakter) + `SESSION_DRIVER=database` agar pesan validasi aman.
+  - Regenerasi session ID saat login/register untuk mencegah *session fixation*, proteksi CSRF (`@csrf`), dan proteksi rute admin (`/admin`).
 
 ---
 
@@ -79,9 +84,9 @@ Zeflix adalah aplikasi web streaming film pendek (*Subscription Video On Demand*
 
 Aplikasi ini sudah dikonfigurasi sepenuhnya untuk hosting serverless di **Vercel** dengan database cloud gratis di **Aiven**.
 
-### 1. Buat Database MySQL di Aiven (aiven.io)
+### 1. Buat Database PostgreSQL di Aiven (aiven.io)
 1. Buat akun gratis di [aiven.io](https://aiven.io).
-2. Buat service baru **MySQL** (pilih cloud provider terdekat, misal: Singapore).
+2. Buat service baru **PostgreSQL** (pilih cloud provider terdekat, misal: Singapore).
 3. Catat data koneksi: **Host**, **Port**, **User** (`avnadmin`), **Password**, dan **Database** (`defaultdb`).
 
 ### 2. Deploy di Vercel (vercel.com)
@@ -93,13 +98,13 @@ Aplikasi ini sudah dikonfigurasi sepenuhnya untuk hosting serverless di **Vercel
    - `APP_NAME`: `Zeflix`
    - `APP_KEY`: *(Key dari file `.env` lokal Anda)*
    - `APP_URL`: `https://zeflix-web.vercel.app`
-   - `DB_CONNECTION`: `mysql`
+   - `DB_CONNECTION`: `pgsql`
    - `DB_HOST`: *(Host database Aiven)*
    - `DB_PORT`: *(Port database Aiven)*
    - `DB_DATABASE`: `defaultdb`
    - `DB_USERNAME`: `avnadmin`
    - `DB_PASSWORD`: *(Password database Aiven)*
-   - `MYSQL_ATTR_SSL_VERIFY_SERVER_CERT`: `false`
+   - `DB_SSLMODE`: `require`
    - `DEPLOY_SECRET`: `token-rahasia-migrasi-bebas`
    - `ADMIN_EMAIL`: `admin@zeflix.com`
    - `ADMIN_PASSWORD`: `AdminZeflix123!`
@@ -111,10 +116,11 @@ Aplikasi ini sudah dikonfigurasi sepenuhnya untuk hosting serverless di **Vercel
 4. Klik **Deploy**.
 
 ### 3. Eksekusi Migrasi Database Cloud (Sekali Klik)
-Setelah deployment selesai berstatus *Ready*, buka URL ini di browser untuk mengisi database Aiven:
+Setelah deployment selesai berstatus *Ready*, buka URL ini di browser untuk menjalankan migrasi tabel di Aiven:
 ```text
-https://zeflix-web.vercel.app/up/migrate?secret=token-rahasia-migrasi-bebas&seed=true
+https://zeflix-web.vercel.app/up/migrate?secret=token-rahasia-migrasi-bebas
 ```
+*(Tambahkan `&seed=true` hanya jika ingin mengisi akun/genre awal pertama kali.)*
 Setelah muncul pesan **BERHASIL**, web sudah aktif penuh di **[https://zeflix-web.vercel.app](https://zeflix-web.vercel.app)**.
 
 ---
