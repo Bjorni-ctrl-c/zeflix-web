@@ -125,15 +125,9 @@ class PublicController extends Controller
         }
 
         if ($r->filled('q')) {
-            $keyword = trim($r->input('q'));
-            $q->where(function ($sub) use ($keyword, $hasGenreTable) {
-                $sub->where('title', 'like', "%{$keyword}%")
-                    ->orWhere('genre', 'like', "%{$keyword}%")
-                    ->orWhere('synopsis', 'like', "%{$keyword}%");
-                if ($hasGenreTable) {
-                    $sub->orWhereHas('genres', fn ($g) => $g->where('name', 'like', "%{$keyword}%"));
-                }
-            });
+            $keyword = mb_strtolower(trim($r->input('q')));
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $keyword);
+            $q->whereRaw('LOWER(title) LIKE ?', ["%{$escaped}%"]);
         }
 
         if ($r->filled('genre')) {
