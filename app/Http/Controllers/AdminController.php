@@ -112,10 +112,14 @@ class AdminController extends Controller
 
     public function resolveReport(FilmReport $report)
     {
-        $report->update(['status' => 'resolved']);
-        AuditLog::record('REPORT_RESOLVE', "Menandai laporan #{$report->id} selesai");
+        try {
+            $report->update(['status' => 'resolved']);
+            AuditLog::record('REPORT_RESOLVE', "Menandai laporan #{$report->id} selesai");
 
-        return back()->with('ok', 'Laporan ditandai selesai.');
+            return back()->with('ok', 'Laporan ditandai selesai.');
+        } catch (\Throwable $e) {
+            return back()->with('err', 'Gagal memperbarui laporan: '.$e->getMessage());
+        }
     }
 
     public function destroyReport(FilmReport $report)

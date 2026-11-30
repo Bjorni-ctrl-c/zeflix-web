@@ -323,6 +323,7 @@ class PublicController extends Controller
 
     public function reportFilm(Request $r, Film $film)
     {
+        abort_unless($film->status === 'published' || $r->user()?->isAdmin(), 404);
         $d = $r->validate([
             'category' => 'required|in:broken,audio,subtitle,feedback',
             'message' => 'required|string|min:5|max:500',
@@ -352,6 +353,7 @@ class PublicController extends Controller
 
     public function reviewFilm(Request $r, Film $film)
     {
+        abort_unless($film->status === 'published' || $r->user()?->isAdmin(), 404);
         $d = $r->validate([
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'nullable|string|max:600',

@@ -46,14 +46,14 @@
             </td>
             <td data-label="Penonton">{{ $rev->user?->name ?? 'Anonim' }}</td>
             <td data-label="Rating & Ulasan">
-              <form method="post" action="{{ route('admin.reviews.update', $rev) }}" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+              <form method="post" action="{{ route('admin.reviews.update', $rev) }}" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;width:100%;">
                 @csrf @method('PUT')
-                <select name="rating" style="width:auto;min-width:95px;min-height:38px;padding:.3rem .6rem;" aria-label="Rating">
+                <select name="rating" style="width:auto;min-width:85px;min-height:38px;padding:.3rem .6rem;" aria-label="Rating">
                   @for($s = 5; $s >= 1; $s--)
                     <option value="{{ $s }}" @selected((int)$rev->rating === $s)>{{ $s }} ★</option>
                   @endfor
                 </select>
-                <input type="text" name="comment" value="{{ $rev->comment }}" maxlength="600" placeholder="Tanpa komentar" style="flex:1;min-width:180px;min-height:38px;padding:.35rem .65rem;">
+                <input type="text" name="comment" value="{{ $rev->comment }}" maxlength="600" placeholder="Tanpa komentar" style="flex:1;min-width:0;min-height:38px;padding:.35rem .65rem;">
                 <button type="submit" class="btn btn--small btn--outline">Simpan</button>
               </form>
             </td>

@@ -10,7 +10,7 @@
   <div class="account-grid" style="align-items:start;">
     <div class="surface-card">
       @auth
-        <form method="post" action="{{ route('film.review', $film) }}" class="form-stack">
+        <form method="post" action="{{ route('film.review', $film) }}" class="form-stack" id="review-form" novalidate>
           @csrf
           <div>
             <span style="display:block;font-size:.86rem;font-weight:600;color:#e5e5e5;margin-bottom:.5rem;">Beri Rating Film Ini <span class="required-mark">*</span></span>
@@ -18,12 +18,13 @@
               @php $selectedRating = old('rating', $userReview?->rating ?? 0); @endphp
               @for($star = 1; $star <= 5; $star++)
                 <label style="cursor:pointer;display:inline-flex;align-items:center;margin:0;">
-                  <input type="radio" name="rating" value="{{ $star }}" {{ (int)$selectedRating === $star ? 'checked' : '' }} required style="position:absolute;opacity:0;width:1px;height:1px;">
+                  <input type="radio" name="rating" value="{{ $star }}" {{ (int)$selectedRating === $star ? 'checked' : '' }} style="position:absolute;opacity:0;width:1px;height:1px;">
                   <span class="js-star-btn" data-val="{{ $star }}" style="font-size:1.75rem;line-height:1;color:{{ $star <= $selectedRating ? '#f5c518' : '#555' }};transition:color .12s,transform .12s;user-select:none;">★</span>
                 </label>
               @endfor
               <span id="star-label" style="margin-left:.5rem;font-size:.82rem;color:#aaa;">{{ $selectedRating ? $selectedRating.' / 5 bintang' : 'Pilih bintang' }}</span>
             </div>
+            <span id="star-client-err" style="display:none;color:var(--netflix-red);font-size:.8rem;font-weight:600;margin-top:.35rem;">Pilih rating bintang 1 sampai 5 terlebih dahulu.</span>
             @error('rating')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror
           </div>
           <label for="rev-comment">Ulasan Anda <span class="field-hint">(opsional)</span>
@@ -70,6 +71,8 @@
   (function() {
     const picker = document.getElementById('star-picker');
     const label = document.getElementById('star-label');
+    const errEl = document.getElementById('star-client-err');
+    const form = document.getElementById('review-form');
     if (!picker) return;
     const stars = picker.querySelectorAll('.js-star-btn');
     function paint(val) {
@@ -79,8 +82,19 @@
       if (label && val > 0) label.textContent = val + ' / 5 bintang';
     }
     picker.addEventListener('change', function(e) {
-      if (e.target.name === 'rating') paint(parseInt(e.target.value, 10));
+      if (e.target.name === 'rating') {
+        paint(parseInt(e.target.value, 10));
+        if (errEl) errEl.style.display = 'none';
+      }
     });
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        if (!picker.querySelector('input[name="rating"]:checked')) {
+          e.preventDefault();
+          if (errEl) errEl.style.display = 'block';
+        }
+      });
+    }
     stars.forEach(s => {
       s.addEventListener('mouseenter', () => paint(parseInt(s.dataset.val, 10)));
     });
