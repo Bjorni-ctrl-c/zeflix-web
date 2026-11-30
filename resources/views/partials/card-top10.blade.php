@@ -60,12 +60,16 @@ $canWatch = $f->canBeWatchedBy(auth()->user());
 
     <div class="film-card__info">
       <a class="film-card__title js-quick-view" href="{{ route('film', $f) }}" data-slug="{{ $f->slug }}">{{ $f->title }}</a>
+      @if($f->genreNames())
       <div class="film-card__meta">
-        <span>{{ $f->genreNames() }}</span>
-        @if(($f->reviews_count ?? 0) > 0)
-        <span style="color:#f5c518;font-weight:700;">★ {{ number_format((float) ($f->reviews_avg_rating ?? 0), 1) }}</span>
-        @endif
+        <span class="film-card__genre" title="{{ $f->genreNames() }}">{{ $f->genreNames() }}</span>
       </div>
+      @endif
+      @if(($f->reviews_count ?? 0) > 0)
+      <div class="film-card__submeta">
+        <span style="color:#f5c518;font-weight:700;">★ {{ number_format((float) ($f->reviews_avg_rating ?? 0), 1) }}</span>
+      </div>
+      @endif
     </div>
   </div>
 </div>

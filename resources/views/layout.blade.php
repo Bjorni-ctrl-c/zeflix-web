@@ -948,11 +948,28 @@
     }
     .film-card__meta {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .15rem .5rem;
+      color: var(--color-text-muted);
+      font-size: .75rem;
+      line-height: 1.35;
+      margin-top: .2rem;
+    }
+    .film-card__genre {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .film-card__submeta {
+      display: flex;
       align-items: center;
       gap: .45rem;
       color: var(--color-text-muted);
-      font-size: .76rem;
-      margin-top: .15rem;
+      font-size: .74rem;
+      margin-top: .18rem;
+      white-space: nowrap;
     }
 
     /* Top 10 Styled Row */
