@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Film;
 use App\Models\FilmReport;
+use App\Models\FilmReview;
 use App\Models\Genre;
 use App\Models\Subscription;
 use App\Models\Transaction;
@@ -102,7 +103,11 @@ class AdminController extends Controller
 
     public function reports()
     {
-        return view('admin.reports', ['rows' => FilmReport::with(['film', 'user'])->latest()->paginate(30)]);
+        $rows = Schema::hasTable('film_reports')
+            ? FilmReport::with(['film', 'user'])->latest()->paginate(30)
+            : new \Illuminate\Pagination\LengthAwarePaginator([], 0, 30);
+
+        return view('admin.reports', ['rows' => $rows]);
     }
 
     public function resolveReport(FilmReport $report)
@@ -115,11 +120,62 @@ class AdminController extends Controller
 
     public function destroyReport(FilmReport $report)
     {
-        $id = $report->id;
-        $report->delete();
-        AuditLog::record('REPORT_DELETE', "Menghapus laporan #{$id}");
+        try {
+            $id = $report->id;
+            $report->delete();
+            AuditLog::record('REPORT_DELETE', "Menghapus laporan #{$id}");
 
-        return back()->with('ok', 'Laporan dihapus.');
+            return back()->with('ok', 'Laporan dihapus.');
+        } catch (\Throwable $e) {
+            return back()->with('err', 'Gagal menghapus laporan: '.$e->getMessage());
+        }
+    }
+
+    public function reviews()
+    {
+        $rows = Schema::hasTable('film_reviews')
+            ? FilmReview::with(['film', 'user'])->latest()->paginate(30)
+            : new \Illuminate\Pagination\LengthAwarePaginator([], 0, 30);
+
+        return view('admin.reviews', ['rows' => $rows]);
+    }
+
+    public function updateReview(Request $r, FilmReview $review)
+    {
+        $d = $r->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:600',
+        ], [
+            'rating.required' => 'Rating wajib diisi.',
+            'rating.min' => 'Rating minimal 1.',
+            'rating.max' => 'Rating maksimal 5.',
+            'comment.max' => 'Komentar maksimal 600 karakter.',
+        ]);
+
+        try {
+            $review->update([
+                'rating' => (int) $d['rating'],
+                'comment' => filled($d['comment'] ?? null) ? trim($d['comment']) : null,
+            ]);
+            AuditLog::record('REVIEW_UPDATE', "Memperbarui ulasan #{$review->id}");
+
+            return back()->with('ok', 'Ulasan diperbarui.');
+        } catch (\Throwable $e) {
+            return back()->with('err', 'Gagal memperbarui ulasan: '.$e->getMessage());
+        }
+    }
+
+    public function destroyReview(FilmReview $review)
+    {
+        try {
+            $id = $review->id;
+            $review->delete();
+            AuditLog::record('REVIEW_DELETE', "Menghapus ulasan #{$id}");
+
+            return back()->with('ok', 'Ulasan dihapus.');
+        } catch (\Throwable $e) {
+            return back()->with('err', 'Gagal menghapus ulasan: '.$e->getMessage());
+        }
     }
 
     private function data(Request $r, ?Film $film = null): array

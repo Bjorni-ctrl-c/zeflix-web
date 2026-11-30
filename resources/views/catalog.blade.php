@@ -42,6 +42,7 @@
     <label for="catalog-sort" class="sr-only">Urutkan</label>
     <select id="catalog-sort" onchange="location = this.value">
       <option value="{{ route('catalog', array_merge(request()->query(), ['sort' => 'latest'])) }}" {{ $currentSort === 'latest' ? 'selected' : '' }}>Film Terbaru</option>
+      <option value="{{ route('catalog', array_merge(request()->query(), ['sort' => 'top_rated'])) }}" {{ $currentSort === 'top_rated' ? 'selected' : '' }}>Rating Tertinggi</option>
       <option value="{{ route('catalog', array_merge(request()->query(), ['sort' => 'popular'])) }}" {{ $currentSort === 'popular' ? 'selected' : '' }}>Paling Populer</option>
     </select>
   </div>

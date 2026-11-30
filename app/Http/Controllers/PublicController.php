@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Film;
 use App\Models\FilmReport;
+use App\Models\FilmReview;
 use App\Models\Genre;
 use App\Models\WatchProgress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class PublicController extends Controller
 {
@@ -20,24 +22,42 @@ class PublicController extends Controller
         $continueWatching = collect();
         $watchlistFilms = collect();
         $top10 = collect();
+        $topRated = collect();
         $trending = collect();
         $genresWithFilms = collect();
         $freeFilms = collect();
+        $hasReviewsTable = Schema::hasTable('film_reviews');
 
         if ($user) {
             // All logged-in users can see free films; subscribers see everything
-            $allPublished = Film::published()->get();
+            $baseQuery = Film::published();
+            if ($hasReviewsTable) {
+                $baseQuery->withCount('reviews')->withAvg('reviews', 'rating');
+            }
+            $allPublished = $baseQuery->get();
 
             $featured = Film::published()->where('is_featured', true)->first()
                 ?? Film::published()->latest('published_at')->first();
 
-            $top10 = Film::published()
+            $top10Query = Film::published();
+            if ($hasReviewsTable) {
+                $top10Query->withCount('reviews')->withAvg('reviews', 'rating');
+            }
+            $top10 = $top10Query
                 ->orderByDesc('views_count')
                 ->orderByDesc('match_rate')
                 ->take(10)
                 ->get();
 
-            $trending = Film::published()->latest('published_at')->take(10)->get();
+            if ($hasReviewsTable) {
+                $topRated = $allPublished
+                    ->filter(fn ($f) => ($f->reviews_count ?? 0) > 0)
+                    ->sortByDesc(fn ($f) => (($f->reviews_avg_rating ?? 0) * 1000) + ($f->reviews_count ?? 0))
+                    ->take(10)
+                    ->values();
+            }
+
+            $trending = $allPublished->sortByDesc('published_at')->take(10)->values();
 
             // Free films row — always visible to logged-in users
             $freeFilms = $allPublished->where('access', 'free')->take(10);
@@ -75,6 +95,7 @@ class PublicController extends Controller
             'isSubscriber' => $isSubscriber ?? false,
             'featured' => $featured,
             'top10' => $top10,
+            'topRated' => $topRated,
             'continueWatching' => $continueWatching,
             'watchlistFilms' => $watchlistFilms,
             'trending' => $trending,
@@ -101,8 +122,15 @@ class PublicController extends Controller
             $q->where('genre', $r->genre);
         }
 
+        $hasReviewsTable = Schema::hasTable('film_reviews');
+        if ($hasReviewsTable) {
+            $q->withCount('reviews')->withAvg('reviews', 'rating');
+        }
+
         $sort = $r->input('sort', 'latest');
-        if ($sort === 'popular') {
+        if ($sort === 'top_rated' && $hasReviewsTable) {
+            $q->orderByDesc('reviews_avg_rating')->orderByDesc('reviews_count')->latest('published_at');
+        } elseif ($sort === 'popular') {
             $q->orderByDesc('views_count')->orderByDesc('match_rate');
         } elseif ($sort === 'match') {
             $q->orderByDesc('match_rate');
@@ -238,6 +266,17 @@ class PublicController extends Controller
 
         $watchlistIds = $user ? $user->watchlistFilms()->pluck('films.id')->all() : [];
 
+        $reviews = collect();
+        $avgRating = null;
+        $reviewCount = 0;
+        $userReview = null;
+        if (Schema::hasTable('film_reviews')) {
+            $reviews = $film->reviews()->with('user')->latest()->take(20)->get();
+            $reviewCount = $film->reviews()->count();
+            $avgRating = $reviewCount > 0 ? round((float) $film->reviews()->avg('rating'), 1) : null;
+            $userReview = $user ? $film->reviews()->where('user_id', $user->id)->first() : null;
+        }
+
         return view('film', [
             'film' => $film,
             'can' => $film->canBeWatchedBy($user),
@@ -245,6 +284,10 @@ class PublicController extends Controller
             'progress' => $progress,
             'similar' => $similar,
             'watchlistIds' => $watchlistIds,
+            'reviews' => $reviews,
+            'avgRating' => $avgRating,
+            'reviewCount' => $reviewCount,
+            'userReview' => $userReview,
         ]);
     }
 
@@ -288,14 +331,46 @@ class PublicController extends Controller
             'message.max' => 'Keterangan maksimal 500 karakter.',
         ]);
 
-        FilmReport::create([
-            'film_id' => $film->id,
-            'user_id' => $r->user()->id,
-            'category' => $d['category'],
-            'message' => trim($d['message']),
-            'status' => 'open',
+        try {
+            FilmReport::create([
+                'film_id' => $film->id,
+                'user_id' => $r->user()->id,
+                'category' => $d['category'],
+                'message' => trim($d['message']),
+                'status' => 'open',
+            ]);
+
+            return back()->with('ok', 'Terima kasih! Laporan / ulasan Anda sudah diterima tim Zeflix.');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Report save failed: '.$e->getMessage());
+
+            return back()->withInput()->with('err', 'Gagal mengirim laporan. Silakan coba lagi.');
+        }
+    }
+
+    public function reviewFilm(Request $r, Film $film)
+    {
+        $d = $r->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:600',
+        ], [
+            'rating.required' => 'Pilih rating bintang 1 sampai 5.',
+            'rating.min' => 'Rating minimal 1 bintang.',
+            'rating.max' => 'Rating maksimal 5 bintang.',
+            'comment.max' => 'Ulasan maksimal 600 karakter.',
         ]);
 
-        return back()->with('ok', 'Terima kasih! Laporan / ulasan Anda sudah diterima tim Zeflix.');
+        try {
+            FilmReview::updateOrCreate(
+                ['film_id' => $film->id, 'user_id' => $r->user()->id],
+                ['rating' => (int) $d['rating'], 'comment' => filled($d['comment'] ?? null) ? trim($d['comment']) : null]
+            );
+
+            return back()->with('ok', 'Terima kasih! Rating & ulasan Anda berhasil disimpan.');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Review save failed: '.$e->getMessage());
+
+            return back()->withInput()->with('err', 'Gagal menyimpan rating & ulasan. Silakan coba lagi.');
+        }
     }
 }

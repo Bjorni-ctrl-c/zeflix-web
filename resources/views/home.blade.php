@@ -138,6 +138,28 @@ $isInWatchlist = in_array($featured->id, $watchlistIds ?? []);
   </section>
   @endif
 
+  {{-- 2b. Top Rating Penonton --}}
+  @if(isset($topRated) && $topRated->isNotEmpty())
+  <section class="rowbox">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow"><span class="eyebrow__line"></span> Pilihan Penonton</p>
+        <h2>Film Top Rating</h2>
+      </div>
+      <a class="text-link" href="{{ route('catalog', ['sort' => 'top_rated']) }}">Lihat semua <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="netflix-row-wrap">
+      <button class="slider-btn slider-btn--left js-slide-left" aria-label="Geser ke kiri" type="button">‹</button>
+      <div class="row js-slider-row">
+        @foreach($topRated as $f)
+          @include('partials.card', ['f' => $f])
+        @endforeach
+      </div>
+      <button class="slider-btn slider-btn--right js-slide-right" aria-label="Geser ke kanan" type="button">›</button>
+    </div>
+  </section>
+  @endif
+
   {{-- 3. Daftar Saya (Watchlist) --}}
   @if($watchlistFilms->isNotEmpty())
   <section class="rowbox">
