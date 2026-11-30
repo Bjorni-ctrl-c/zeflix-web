@@ -14,7 +14,7 @@
     <div>
       <h2>{{ auth()->user()->name }}</h2>
       <p>{{ auth()->user()->email }}</p>
-      <div style="margin-top: .6rem; display: flex; gap: .75rem;">
+      <div style="margin-top: .6rem; display: flex; gap: .75rem; flex-wrap: wrap;">
         <span class="status-pill status-pill--active">
           {{ $watchlistCount ?? 0 }} di Daftar Saya
         </span>

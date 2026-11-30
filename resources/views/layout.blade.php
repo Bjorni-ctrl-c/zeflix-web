@@ -1044,11 +1044,13 @@
     .filter-list {
       display: flex;
       gap: .5rem;
+      max-width: 100%;
       overflow-x: auto;
       padding: .2rem 0;
       scrollbar-width: none;
     }
     .filter-chip {
+      flex-shrink: 0;
       min-height: 36px;
       display: inline-flex;
       align-items: center;
@@ -1265,8 +1267,9 @@
     .watch-footer-info { margin-top: 1.8rem }
     .watch-badges {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: .75rem;
+      gap: .5rem .75rem;
       margin: .6rem 0 1.1rem;
     }
     .watch-synopsis {
@@ -1998,7 +2001,7 @@
       /* Watch page — player edge-to-edge on small phones */
       .watch-page { padding-left: 0; padding-right: 0 }
       .player { border-radius: 0; border-left: 0; border-right: 0 }
-      .watch-top-bar, .watch-footer-info { padding-left: 1rem; padding-right: 1rem }
+      .watch-top-bar, .watch-footer-info, .watch-page #ulasan-film { padding-left: 1rem; padding-right: 1rem }
 
       /* Film detail & catalog */
       .film-hero__actions { flex-direction: column; align-items: stretch }
