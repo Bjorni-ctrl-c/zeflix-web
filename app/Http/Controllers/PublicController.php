@@ -128,9 +128,7 @@ class PublicController extends Controller
         }
 
         $sort = $r->input('sort', 'latest');
-        if ($sort === 'top_rated' && $hasReviewsTable) {
-            $q->orderByDesc('reviews_avg_rating')->orderByDesc('reviews_count')->latest('published_at');
-        } elseif ($sort === 'popular') {
+        if ($sort === 'popular') {
             $q->orderByDesc('views_count')->orderByDesc('match_rate');
         } elseif ($sort === 'match') {
             $q->orderByDesc('match_rate');
@@ -139,6 +137,13 @@ class PublicController extends Controller
         }
 
         $films = $q->get();
+        if ($sort === 'top_rated' && $hasReviewsTable) {
+            $films = $films->sortByDesc(
+                fn ($f) => (($f->reviews_count ?? 0) > 0 ? 1 : 0) * 100000
+                    + (($f->reviews_avg_rating ?? 0) * 1000)
+                    + ($f->reviews_count ?? 0)
+            )->values();
+        }
         $genres = Genre::orderBy('name')->pluck('name');
         $user = $r->user();
         $watchlistIds = $user ? $user->watchlistFilms()->pluck('films.id')->all() : [];
