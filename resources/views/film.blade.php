@@ -33,7 +33,7 @@ $quality = $film->quality ?? '4K UHD';
           {{ $film->access === 'free' ? 'Gratis' : 'Premium' }}
         </span>
         @if(($reviewCount ?? 0) > 0)
-          <span style="color:#f5c518;font-weight:700;">★ {{ number_format((float) $avgRating, 1) }} <span style="color:#bbb;font-weight:400;">({{ $reviewCount }} ulasan)</span></span>
+          @include('partials.rating-stars', ['rating' => $avgRating, 'count' => $reviewCount, 'suffix' => 'ulasan'])
         @endif
       </div>
 

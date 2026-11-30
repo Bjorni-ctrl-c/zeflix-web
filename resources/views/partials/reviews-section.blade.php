@@ -3,7 +3,7 @@
   <div class="section-heading">
     <div>
       <p class="eyebrow"><span class="eyebrow__line"></span> Penilaian Penonton</p>
-      <h2>Rating &amp; Ulasan @if(($reviewCount ?? 0) > 0)<span style="color:#f5c518;font-size:1.05rem;margin-left:.4rem;">★ {{ number_format((float) $avgRating, 1) }} ({{ $reviewCount }})</span>@endif</h2>
+      <h2>Rating &amp; Ulasan @if(($reviewCount ?? 0) > 0)<span style="font-size:1.05rem;margin-left:.4rem;">@include('partials.rating-stars', ['rating' => $avgRating, 'count' => $reviewCount])</span>@endif</h2>
     </div>
   </div>
 

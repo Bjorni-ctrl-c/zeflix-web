@@ -66,7 +66,7 @@
       <span>{{ $film->formattedDuration() }}</span>
       @endif
       @if(($reviewCount ?? 0) > 0)
-      <span style="color:#f5c518;font-weight:700;">★ {{ number_format((float) $avgRating, 1) }} ({{ $reviewCount }})</span>
+      @include('partials.rating-stars', ['rating' => $avgRating, 'count' => $reviewCount])
       @endif
       <button type="button" class="btn btn--small btn--outline js-open-report" style="margin-left:auto;">
         Laporkan Kendala / Masukan
