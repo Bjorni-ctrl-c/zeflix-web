@@ -13,6 +13,13 @@ use Illuminate\Support\Facades\Schema;
 
 class PublicController extends Controller
 {
+    private array $tableExists = [];
+
+    private function hasTable(string $table): bool
+    {
+        return $this->tableExists[$table] ??= Schema::hasTable($table);
+    }
+
     public function home(Request $r)
     {
         $user = $r->user();
@@ -26,12 +33,13 @@ class PublicController extends Controller
         $trending = collect();
         $genresWithFilms = collect();
         $freeFilms = collect();
-        $hasReviewsTable = Schema::hasTable('film_reviews');
-        $hasGenreTable = Schema::hasTable('film_genre');
+        $hasReviewsTable = $this->hasTable('film_reviews');
+        $hasGenreTable = $this->hasTable('film_genre');
 
         if ($user) {
             // All logged-in users can see free films; subscribers see everything
-            $baseQuery = Film::published();
+            $baseQuery = Film::published()
+                ->with(['watchProgresses' => fn ($wp) => $wp->where('user_id', $user->id)]);
             if ($hasGenreTable) {
                 $baseQuery->with('genres');
             }
@@ -40,21 +48,13 @@ class PublicController extends Controller
             }
             $allPublished = $baseQuery->get();
 
-            $featured = Film::published()->where('is_featured', true)->first()
-                ?? Film::published()->latest('published_at')->first();
+            $featured = $allPublished->firstWhere('is_featured', true)
+                ?? $allPublished->sortByDesc('published_at')->first();
 
-            $top10Query = Film::published();
-            if ($hasGenreTable) {
-                $top10Query->with('genres');
-            }
-            if ($hasReviewsTable) {
-                $top10Query->withCount('reviews')->withAvg('reviews', 'rating');
-            }
-            $top10 = $top10Query
-                ->orderByDesc('views_count')
-                ->orderByDesc('match_rate')
+            $top10 = $allPublished
+                ->sort(fn ($a, $b) => ($b->views_count <=> $a->views_count) ?: ($b->match_rate <=> $a->match_rate))
                 ->take(10)
-                ->get();
+                ->values();
 
             if ($hasReviewsTable) {
                 $topRated = $allPublished
@@ -80,9 +80,13 @@ class PublicController extends Controller
                     ->filter(fn ($p) => $p->film && $p->film->status === 'published');
 
                 // User's My List
-                $watchlistQuery = $user->watchlistFilms()->published();
+                $watchlistQuery = $user->watchlistFilms()->published()
+                    ->with(['watchProgresses' => fn ($wp) => $wp->where('user_id', $user->id)]);
                 if ($hasGenreTable) {
                     $watchlistQuery->with('genres');
+                }
+                if ($hasReviewsTable) {
+                    $watchlistQuery->withCount('reviews')->withAvg('reviews', 'rating');
                 }
                 $watchlistFilms = $watchlistQuery->latest()->take(10)->get();
             }
@@ -118,8 +122,12 @@ class PublicController extends Controller
 
     public function catalog(Request $r)
     {
-        $hasGenreTable = Schema::hasTable('film_genre');
+        $user = $r->user();
+        $hasGenreTable = $this->hasTable('film_genre');
         $q = Film::published();
+        if ($user) {
+            $q->with(['watchProgresses' => fn ($wp) => $wp->where('user_id', $user->id)]);
+        }
         if ($hasGenreTable) {
             $q->with('genres');
         }
@@ -142,7 +150,7 @@ class PublicController extends Controller
             }
         }
 
-        $hasReviewsTable = Schema::hasTable('film_reviews');
+        $hasReviewsTable = $this->hasTable('film_reviews');
         if ($hasReviewsTable) {
             $q->withCount('reviews')->withAvg('reviews', 'rating');
         }
@@ -165,7 +173,6 @@ class PublicController extends Controller
             )->values();
         }
         $genres = Genre::orderBy('name')->pluck('name');
-        $user = $r->user();
         $watchlistIds = $user ? $user->watchlistFilms()->pluck('films.id')->all() : [];
 
         return view('catalog', [
@@ -181,9 +188,13 @@ class PublicController extends Controller
     public function watchlist(Request $r)
     {
         $user = $r->user();
-        $q = $user->watchlistFilms()->published();
-        if (Schema::hasTable('film_genre')) {
+        $q = $user->watchlistFilms()->published()
+            ->with(['watchProgresses' => fn ($wp) => $wp->where('user_id', $user->id)]);
+        if ($this->hasTable('film_genre')) {
             $q->with('genres');
+        }
+        if ($this->hasTable('film_reviews')) {
+            $q->withCount('reviews')->withAvg('reviews', 'rating');
         }
         $films = $q->latest()->get();
         $watchlistIds = $films->pluck('id')->all();
@@ -280,7 +291,7 @@ class PublicController extends Controller
     {
         abort_unless($film->status === 'published' || $r->user()?->isAdmin(), 404);
 
-        $hasGenreTable = Schema::hasTable('film_genre');
+        $hasGenreTable = $this->hasTable('film_genre');
         if ($hasGenreTable) {
             $film->load('genres');
         }
@@ -289,6 +300,9 @@ class PublicController extends Controller
         $inWatchlist = $user ? $user->isInWatchlist($film) : false;
         $progress = $user ? $user->getWatchProgress($film) : null;
         $similarQuery = Film::published()->where('id', '!=', $film->id);
+        if ($user) {
+            $similarQuery->with(['watchProgresses' => fn ($wp) => $wp->where('user_id', $user->id)]);
+        }
         if ($hasGenreTable) {
             $similarQuery->with('genres');
             $genreIds = $film->genres->pluck('id')->all();
@@ -304,6 +318,9 @@ class PublicController extends Controller
 
         if ($similar->isEmpty()) {
             $fallbackQuery = Film::published()->where('id', '!=', $film->id);
+            if ($user) {
+                $fallbackQuery->with(['watchProgresses' => fn ($wp) => $wp->where('user_id', $user->id)]);
+            }
             if ($hasGenreTable) {
                 $fallbackQuery->with('genres');
             }

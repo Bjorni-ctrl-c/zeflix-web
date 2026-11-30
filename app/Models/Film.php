@@ -69,7 +69,7 @@ class Film extends Model
             if ($names->isNotEmpty()) {
                 return $names->implode(', ');
             }
-        } elseif (Schema::hasTable('film_genre')) {
+        } elseif (self::hasGenreTable()) {
             $names = $this->genres()->pluck('name')->filter()->values();
             if ($names->isNotEmpty()) {
                 return $names->implode(', ');
@@ -77,6 +77,13 @@ class Film extends Model
         }
 
         return (string) ($this->genre ?? '');
+    }
+
+    private static ?bool $genreTableExists = null;
+
+    private static function hasGenreTable(): bool
+    {
+        return self::$genreTableExists ??= Schema::hasTable('film_genre');
     }
 
     public function hasGenre(string $genreName): bool
