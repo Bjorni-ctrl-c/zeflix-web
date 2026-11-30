@@ -848,15 +848,17 @@
       transition: opacity .22s ease;
       z-index: 2;
     }
-    .film-card:hover {
-      transform: translateY(-6px) scale(1.04);
-      z-index: 10;
+    @media (hover: hover) {
+      .film-card:hover {
+        transform: translateY(-6px) scale(1.04);
+        z-index: 10;
+      }
+      .film-card:hover .film-card__poster {
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      .film-card:hover .film-card__overlay { opacity: 1 }
     }
-    .film-card:hover .film-card__poster {
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-    .film-card:hover .film-card__overlay { opacity: 1 }
 
     .film-card__actions {
       display: flex;
@@ -1327,29 +1329,17 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
       animation: modalZoom .22s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @media (max-width: 640px) {
-      .netflix-modal__backdrop-img {
-        height: 220px;
-        padding: 1.25rem;
-      }
-      .netflix-modal__body {
-        padding: 1.25rem 1.25rem 1.5rem;
-      }
-      .netflix-modal__hero-actions {
-        flex-wrap: wrap;
-      }
-    }
     @keyframes modalZoom {
       from { transform: scale(0.92); opacity: 0 }
       to { transform: scale(1); opacity: 1 }
     }
     .netflix-modal__close {
       position: absolute;
-      top: 1rem;
-      right: 1rem;
+      top: .75rem;
+      right: .75rem;
       z-index: 10;
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 0;
       background: rgba(20, 20, 20, 0.85);
@@ -1391,6 +1381,18 @@
       gap: .75rem;
     }
     .netflix-modal__body { padding: 1.8rem 2rem 2.2rem }
+    @media (max-width: 640px) {
+      .netflix-modal__backdrop-img {
+        height: 220px;
+        padding: 1.25rem;
+      }
+      .netflix-modal__body {
+        padding: 1.25rem 1.25rem 1.5rem;
+      }
+      .netflix-modal__hero-actions {
+        flex-wrap: wrap;
+      }
+    }
     .netflix-modal__meta-row {
       display: flex;
       align-items: center;
@@ -2002,6 +2004,8 @@
 
       /* ---- Wrap content ---- */
       .wrap { width: 100%; padding-left: 1rem; padding-right: 1rem }
+      .wrap--browse { padding: 1rem 1rem 5rem }
+      .toast-notice { bottom: calc(76px + env(safe-area-inset-bottom)); max-width: calc(100vw - 2rem); text-align: center }
 
       /* ---- Footer ---- */
       footer {
