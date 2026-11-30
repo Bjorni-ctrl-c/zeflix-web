@@ -973,28 +973,28 @@
     }
 
     /* Top 10 Styled Row */
+    .row--top10 { gap: 1.1rem }
     .row--top10 .top10-item {
       display: flex;
       align-items: center;
+      gap: .35rem;
       flex: 0 0 auto;
       scroll-snap-align: start;
     }
     .top10-rank {
       font-family: var(--font-display);
-      font-size: clamp(6rem, 8.5vw, 8.75rem);
-      line-height: .82;
+      font-size: clamp(4.5rem, 6.5vw, 6.8rem);
+      line-height: .85;
       font-weight: 900;
       color: transparent;
-      -webkit-text-stroke: 2.5px #6b6b6b;
-      margin-right: -20px;
+      -webkit-text-stroke: 2px #7a7a7a;
+      margin-right: 0;
       padding-bottom: 2.2rem;
-      min-width: 54px;
-      text-align: right;
+      text-align: center;
       flex-shrink: 0;
-      z-index: 1;
       pointer-events: none;
       user-select: none;
-      letter-spacing: -.08em;
+      letter-spacing: -.04em;
     }
     .top10-card {
       flex: 0 0 170px !important;
@@ -1925,10 +1925,10 @@
 
       /* ---- Film Row Cards ---- */
       .row .film-card { flex-basis: 140px }
-      .row--top10 { gap: .65rem }
-      .row--top10 .top10-item { flex: 0 0 auto }
-      .top10-card { flex-basis: 130px !important; width: 130px }
-      .top10-rank { font-size: 4rem; -webkit-text-stroke: 1.5px #6b6b6b; margin-right: -10px; min-width: 34px; padding-bottom: 1.8rem }
+      .row--top10 { gap: .85rem }
+      .row--top10 .top10-item { flex: 0 0 auto; gap: .25rem }
+      .top10-card { flex-basis: 128px !important; width: 128px }
+      .top10-rank { font-size: 3.1rem; -webkit-text-stroke: 1.5px #888; margin-right: 0; padding-bottom: 1.8rem }
       .slider-btn { display: none }
 
       /* ---- Layout Grids ---- */
