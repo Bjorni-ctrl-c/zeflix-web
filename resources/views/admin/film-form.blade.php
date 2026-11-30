@@ -5,7 +5,7 @@
 @section('content')
 <section class="page-intro page-intro--compact"><p class="eyebrow"><span class="eyebrow__line"></span> Kelola katalog</p><h1>{{ $film->exists ? 'Ubah film' : 'Tambah film' }}</h1><p>Lengkapi informasi untuk menampilkan film di katalog.</p></section>
 @include('admin.nav')
-<form class="form-panel form-stack" id="film-form" method="post" enctype="multipart/form-data" action="{{ $film->exists ? route('admin.films.update', $film) : route('admin.films.store') }}">@csrf
+<form class="form-panel form-stack" id="film-form" method="post" enctype="multipart/form-data" action="{{ $film->exists ? route('admin.films.update', $film) : route('admin.films.store') }}" novalidate>@csrf
   @if($film->exists)@method('PUT')@endif
   <div class="form-panel__heading"><p class="eyebrow"><span class="eyebrow__line"></span> Detail film</p><p>Kolom bertanda wajib harus diisi.</p></div>
   <div class="form-grid">
