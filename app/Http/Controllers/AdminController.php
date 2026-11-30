@@ -45,18 +45,34 @@ class AdminController extends Controller
 
     public function store(Request $r)
     {
-        $film = Film::create($this->data($r));
-        AuditLog::record('FILM_CREATE', "Menerbitkan film baru '{$film->title}' (status: {$film->status})");
+        $payload = $this->data($r);
 
-        return redirect()->route('admin.films.index')->with('ok', 'Film disimpan.');
+        try {
+            $film = Film::create($payload);
+            AuditLog::record('FILM_CREATE', "Menerbitkan film baru '{$film->title}' (status: {$film->status})");
+
+            return redirect()->route('admin.films.index')->with('ok', 'Film disimpan.');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Film store failed: '.$e->getMessage());
+
+            return back()->withInput()->with('err', 'Gagal menyimpan film: '.$e->getMessage());
+        }
     }
 
     public function update(Request $r, Film $film)
     {
-        $film->update($this->data($r, $film));
-        AuditLog::record('FILM_UPDATE', "Memperbarui film '{$film->title}' (status: {$film->status})");
+        $payload = $this->data($r, $film);
 
-        return redirect()->route('admin.films.index')->with('ok', 'Film diperbarui.');
+        try {
+            $film->update($payload);
+            AuditLog::record('FILM_UPDATE', "Memperbarui film '{$film->title}' (status: {$film->status})");
+
+            return redirect()->route('admin.films.index')->with('ok', 'Film diperbarui.');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Film update failed: '.$e->getMessage());
+
+            return back()->withInput()->with('err', 'Gagal memperbarui film: '.$e->getMessage());
+        }
     }
 
     public function destroy(Film $film)
@@ -101,8 +117,20 @@ class AdminController extends Controller
             'video_ref' => 'nullable|required_if:status,published|string|max:500',
             'rights_note' => 'nullable|required_if:status,published|string',
         ], [
-            'video_ref.required_if' => 'Isi ID atau URL video sebelum menerbitkan film.',
-            'rights_note.required_if' => 'Isi catatan hak penggunaan sebelum menerbitkan film.',
+            'title.required' => 'Judul film wajib diisi.',
+            'title.max' => 'Judul film maksimal 150 karakter.',
+            'synopsis.required' => 'Sinopsis film wajib diisi.',
+            'poster_url.url' => 'URL poster harus berupa tautan lengkap yang valid (diawali https:// atau http://).',
+            'poster_file.image' => 'File poster harus berupa gambar.',
+            'poster_file.mimes' => 'Format poster harus JPG, PNG, atau WebP.',
+            'poster_file.max' => 'Ukuran file poster maksimal 4 MB.',
+            'genre.exists' => 'Genre yang dipilih tidak ditemukan.',
+            'duration_hours.integer' => 'Jam harus berupa angka.',
+            'duration_hours.max' => 'Durasi jam maksimal 24.',
+            'duration_minutes_part.max' => 'Menit harus antara 0 hingga 59.',
+            'duration_seconds.max' => 'Detik harus antara 0 hingga 59.',
+            'video_ref.required_if' => 'ID atau URL video wajib diisi jika status Published.',
+            'rights_note.required_if' => 'Catatan hak penggunaan wajib diisi jika status Published.',
         ]);
 
         if ($r->hasAny(['duration_hours', 'duration_minutes_part'])) {

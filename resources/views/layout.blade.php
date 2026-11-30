@@ -2080,7 +2080,7 @@
   <main class="wrap @yield('wrapclass')" id="main-content" tabindex="-1">
     @if(session('ok'))<div class="note" role="status">{{ session('ok') }}</div>@endif
     @if(session('err'))<div class="note err" role="alert">{{ session('err') }}</div>@endif
-    @if($errors->any())<div class="note err" role="alert">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
+    @if($errors->any())<div class="note err" role="alert" style="flex-direction: column; gap: .35rem;">@foreach($errors->all() as $e)<div>• {{ $e }}</div>@endforeach</div>@endif
     @yield('content')
   </main>
 
