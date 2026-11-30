@@ -959,24 +959,29 @@
     .row--top10 .top10-item {
       display: flex;
       align-items: center;
-      flex: 0 0 250px;
+      flex: 0 0 auto;
       scroll-snap-align: start;
     }
     .top10-rank {
       font-family: var(--font-display);
-      font-size: clamp(6.5rem, 9vw, 9.5rem);
-      line-height: .8;
+      font-size: clamp(6rem, 8.5vw, 8.75rem);
+      line-height: .82;
       font-weight: 900;
       color: #141414;
-      -webkit-text-stroke: 4px #595959;
-      margin-right: -24px;
+      -webkit-text-stroke: 3px #595959;
+      margin-right: -20px;
+      padding-bottom: 2.2rem;
+      min-width: 54px;
+      text-align: right;
+      flex-shrink: 0;
       z-index: 1;
       pointer-events: none;
       user-select: none;
-      letter-spacing: -.1em;
+      letter-spacing: -.08em;
     }
     .top10-card {
       flex: 0 0 170px !important;
+      width: 170px;
       z-index: 2;
     }
 
@@ -1903,8 +1908,9 @@
 
       /* ---- Film Row Cards ---- */
       .row .film-card { flex-basis: 140px }
-      .top10-card { flex-basis: 130px !important }
-      .top10-rank { font-size: 5rem; margin-right: -14px }
+      .row--top10 .top10-item { flex: 0 0 auto }
+      .top10-card { flex-basis: 130px !important; width: 130px }
+      .top10-rank { font-size: 4.5rem; margin-right: -14px; min-width: 40px; padding-bottom: 1.8rem }
       .slider-btn { display: none }
 
       /* ---- Layout Grids ---- */
