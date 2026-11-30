@@ -20,9 +20,11 @@
       @if($ytId)
       <div id="yt-player-box" style="width:100%; height:100%;">
         <iframe id="yt-iframe"
-                src="https://www.youtube-nocookie.com/embed/{{ $ytId }}?rel=0&modestbranding=1"
-                allow="fullscreen; picture-in-picture"
+                src="https://www.youtube-nocookie.com/embed/{{ $ytId }}?rel=0&modestbranding=1&autoplay=1&playsinline=1"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                 allowfullscreen
+                webkitallowfullscreen
+                mozallowfullscreen
                 title="{{ $film->title }}"
                 style="width: 100%; height: 100%; border: 0;"></iframe>
       </div>
