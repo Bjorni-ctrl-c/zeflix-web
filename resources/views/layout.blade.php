@@ -1288,6 +1288,15 @@
       box-shadow: 0 15px 45px rgba(0, 0, 0, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
+    .player:fullscreen,
+    .player:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      aspect-ratio: auto;
+      border-radius: 0;
+      border: 0;
+    }
     .watch-footer-info { margin-top: 1.8rem }
     .watch-badges {
       display: flex;

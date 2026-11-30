@@ -70,6 +70,9 @@
       @if(($reviewCount ?? 0) > 0)
       @include('partials.rating-stars', ['rating' => $avgRating, 'count' => $reviewCount])
       @endif
+      <button type="button" id="js-landscape-fs" class="btn btn--small btn--outline">
+        ⛶ Layar Penuh Landscape
+      </button>
       <button type="button" class="btn btn--small btn--outline js-open-report" style="margin-left:auto;">
         Laporkan Kendala / Masukan
       </button>
@@ -161,6 +164,41 @@
       sendProgress(pct, nativeVideo.currentTime, nativeVideo.duration);
     }
   });
+
+  // 3. Auto-lock landscape orientation on fullscreen (supported on Android Chrome/Edge)
+  const playerBox = document.getElementById('player-container');
+  const fsBtn = document.getElementById('js-landscape-fs');
+  function lockLandscape() {
+    if (screen.orientation && typeof screen.orientation.lock === 'function') {
+      screen.orientation.lock('landscape').catch(function() {});
+    }
+  }
+  function unlockOrientation() {
+    if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+      try { screen.orientation.unlock(); } catch (e) {}
+    }
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function(evt) {
+    document.addEventListener(evt, function() {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        lockLandscape();
+      } else {
+        unlockOrientation();
+      }
+    });
+  });
+  if (fsBtn && playerBox) {
+    fsBtn.addEventListener('click', async function() {
+      try {
+        if (playerBox.requestFullscreen) {
+          await playerBox.requestFullscreen();
+        } else if (playerBox.webkitRequestFullscreen) {
+          playerBox.webkitRequestFullscreen();
+        }
+        lockLandscape();
+      } catch (e) {}
+    });
+  }
 })();
 </script>
 @include('partials.report-modal')
