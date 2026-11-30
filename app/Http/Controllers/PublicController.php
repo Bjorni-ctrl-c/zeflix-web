@@ -301,7 +301,7 @@ class PublicController extends Controller
         $reviewCount = $film->reviews()->count();
 
         return [
-            'reviews' => $film->reviews()->with('user')->latest()->take(20)->get(),
+            'reviews' => $film->reviews()->with('user')->latest()->take(50)->get(),
             'reviewCount' => $reviewCount,
             'avgRating' => $reviewCount > 0 ? round((float) $film->reviews()->avg('rating'), 1) : null,
             'userReview' => $user ? $film->reviews()->where('user_id', $user->id)->first() : null,

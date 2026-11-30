@@ -39,19 +39,28 @@
     </div>
 
     <div class="surface-card" style="display:grid;gap:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--color-border);padding-bottom:.65rem;">
+        <strong style="font-size:.92rem;color:#fff;">Akun yang Memberi Rating &amp; Ulasan</strong>
+        <span style="font-size:.78rem;color:#888;">{{ $reviewCount ?? 0 }} akun</span>
+      </div>
       @forelse($reviews ?? collect() as $rev)
         <article style="padding-bottom:1rem;border-bottom:1px solid var(--color-border);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.3rem;">
-            <strong style="color:#fff;font-size:.9rem;">{{ $rev->user?->name ?? 'Pengguna Zeflix' }}</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin-bottom:.35rem;">
+            <div style="display:flex;align-items:center;gap:.55rem;">
+              <span class="avatar-sm" style="width:26px;height:26px;font-size:.74rem;">{{ strtoupper(substr($rev->user?->name ?? 'P', 0, 1)) }}</span>
+              <strong style="color:#fff;font-size:.9rem;">{{ $rev->user?->name ?? 'Pengguna Zeflix' }}</strong>
+            </div>
             <span style="color:#f5c518;font-size:.88rem;font-weight:700;">{{ str_repeat('★', $rev->rating) }}<span style="color:#444;">{{ str_repeat('★', 5 - $rev->rating) }}</span></span>
           </div>
           @if($rev->comment)
             <p style="margin:0 0 .35rem;font-size:.88rem;color:#d5d5d5;line-height:1.6;">{!! nl2br(e($rev->comment)) !!}</p>
+          @else
+            <p style="margin:0 0 .35rem;font-size:.8rem;color:#777;font-style:italic;">Memberi rating {{ $rev->rating }}/5 bintang</p>
           @endif
           <span style="font-size:.74rem;color:#777;">{{ $rev->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }}</span>
         </article>
       @empty
-        <p style="margin:0;color:#888;font-size:.9rem;">Belum ada ulasan. Jadilah yang pertama memberi rating untuk film ini!</p>
+        <p style="margin:0;color:#888;font-size:.9rem;">Belum ada akun yang memberi rating. Jadilah yang pertama!</p>
       @endforelse
     </div>
   </div>
