@@ -9,15 +9,31 @@
   @if($film->exists)@method('PUT')@endif
   <div class="form-panel__heading"><p class="eyebrow"><span class="eyebrow__line"></span> Detail film</p><p>Kolom bertanda wajib harus diisi.</p></div>
   <div class="form-grid">
-    <label>Judul <span class="required-mark">*</span><input name="title" value="{{ old('title', $film->title) }}" required>@error('title')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror</label>
-    <label>Genre
-      <select name="genre">
-        <option value="">Tanpa genre</option>
-        @foreach($genres as $genre)<option value="{{ $genre->name }}" @selected(old('genre', $film->genre) === $genre->name)>{{ $genre->name }}</option>@endforeach
-      </select>
-      @if($genres->isEmpty())<span class="field-hint">Tambahkan genre terlebih dahulu di <a href="{{ route('admin.genres.index') }}">kelola genre</a>.</span>@endif
-      @error('genre')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror
-    </label>
+    <label class="form-grid__wide">Judul <span class="required-mark">*</span><input name="title" value="{{ old('title', $film->title) }}" required>@error('title')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror</label>
+    <div class="form-grid__wide">
+      @php
+        $selectedGenres = old('_token')
+          ? (array) old('genres', [])
+          : ($film->relationLoaded('genres') && $film->genres->isNotEmpty()
+              ? $film->genres->pluck('name')->all()
+              : ($film->genre ? [$film->genre] : []));
+      @endphp
+      <span style="display:block;font-size:.82rem;font-weight:600;color:#e5e5e5;margin-bottom:.45rem;">Genre <span class="field-hint">(Bisa pilih lebih dari 1)</span></span>
+      @if($genres->isEmpty())
+        <span class="field-hint">Tambahkan genre terlebih dahulu di <a href="{{ route('admin.genres.index') }}">kelola genre</a>.</span>
+      @else
+        <div style="display:flex;flex-wrap:wrap;gap:.55rem .9rem;padding:.75rem;border:1px solid var(--color-border);border-radius:8px;background:rgba(255,255,255,.02);">
+          @foreach($genres as $genre)
+            <label style="display:inline-flex;flex-direction:row;align-items:center;gap:.45rem;margin:0;cursor:pointer;font-size:.86rem;font-weight:500;">
+              <input type="checkbox" name="genres[]" value="{{ $genre->name }}" @checked(in_array($genre->name, $selectedGenres, true)) style="width:auto;min-height:0;accent-color:var(--netflix-red);">
+              <span>{{ $genre->name }}</span>
+            </label>
+          @endforeach
+        </div>
+      @endif
+      @error('genres')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror
+      @error('genres.*')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror
+    </div>
     <label class="form-grid__wide">Sinopsis <span class="required-mark">*</span><textarea name="synopsis" rows="5" required>{{ old('synopsis', $film->synopsis) }}</textarea>@error('synopsis')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror</label>
     <label class="form-grid__wide">Unggah poster <span class="field-hint">JPG, PNG, atau WebP; maksimal 4 MB. Di Vercel tanpa R2, disarankan pakai URL poster publik di bawah.</span><input type="file" name="poster_file" id="inp-poster-file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><span id="poster-file-client-err" style="display:none;color:var(--netflix-red);font-size:.8rem;font-weight:600;"></span>@error('poster_file')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror</label>
     @if($film->poster_url && !str_starts_with($film->poster_url, 'http://') && !str_starts_with($film->poster_url, 'https://'))

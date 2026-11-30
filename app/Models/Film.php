@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -54,6 +55,37 @@ class Film extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(FilmReview::class);
+    }
+
+    public function genres(): BelongsToMany
+    {
+        return $this->belongsToMany(Genre::class, 'film_genre')->orderBy('name');
+    }
+
+    public function genreNames(): string
+    {
+        if ($this->relationLoaded('genres')) {
+            $names = $this->genres->pluck('name')->filter()->values();
+            if ($names->isNotEmpty()) {
+                return $names->implode(', ');
+            }
+        } elseif (Schema::hasTable('film_genre')) {
+            $names = $this->genres()->pluck('name')->filter()->values();
+            if ($names->isNotEmpty()) {
+                return $names->implode(', ');
+            }
+        }
+
+        return (string) ($this->genre ?? '');
+    }
+
+    public function hasGenre(string $genreName): bool
+    {
+        if ($this->relationLoaded('genres') && $this->genres->isNotEmpty()) {
+            return $this->genres->contains('name', $genreName);
+        }
+
+        return $this->genre === $genreName;
     }
 
     public function canBeWatchedBy(?User $user): bool

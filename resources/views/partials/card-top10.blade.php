@@ -61,7 +61,7 @@ $canWatch = $f->canBeWatchedBy(auth()->user());
     <div class="film-card__info">
       <a class="film-card__title js-quick-view" href="{{ route('film', $f) }}" data-slug="{{ $f->slug }}">{{ $f->title }}</a>
       <div class="film-card__meta">
-        <span>{{ $f->genre }}</span>
+        <span>{{ $f->genreNames() }}</span>
       </div>
     </div>
   </div>

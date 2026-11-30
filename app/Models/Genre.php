@@ -12,4 +12,9 @@ class Genre extends Model
     {
         return $this->hasMany(Film::class, 'genre', 'name');
     }
+
+    public function pivotFilms()
+    {
+        return $this->belongsToMany(Film::class, 'film_genre');
+    }
 }

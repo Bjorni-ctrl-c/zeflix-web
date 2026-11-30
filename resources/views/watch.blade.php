@@ -10,7 +10,7 @@
     </a>
     <div class="watch-title-meta">
       <span class="watch-title">{{ $film->title }}</span>
-      <span class="watch-meta">{{ $film->genre }} · {{ $film->quality ?? '4K' }}</span>
+      <span class="watch-meta">{{ $film->genreNames() ?: 'Film' }} · {{ $film->quality ?? '4K' }}</span>
     </div>
   </div>
 

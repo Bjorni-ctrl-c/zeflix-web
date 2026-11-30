@@ -7,13 +7,18 @@ use App\Models\Film;
 use App\Models\Genre;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class AdminGenreController extends Controller
 {
     public function index()
     {
-        return view('admin.genres', ['genres' => Genre::withCount('films')->orderBy('name')->get()]);
+        $query = Schema::hasTable('film_genre')
+            ? Genre::withCount('pivotFilms as films_count')
+            : Genre::withCount('films');
+
+        return view('admin.genres', ['genres' => $query->orderBy('name')->get()]);
     }
 
     public function store(Request $request)
@@ -40,7 +45,10 @@ class AdminGenreController extends Controller
 
     public function destroy(Genre $genre)
     {
-        if (Film::where('genre', $genre->name)->exists()) {
+        $inUse = Film::where('genre', $genre->name)->exists()
+            || (Schema::hasTable('film_genre') && $genre->pivotFilms()->exists());
+
+        if ($inUse) {
             return back()->with('err', 'Pindahkan film ke genre lain sebelum menghapus genre ini.');
         }
 

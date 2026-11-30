@@ -27,10 +27,14 @@ class PublicController extends Controller
         $genresWithFilms = collect();
         $freeFilms = collect();
         $hasReviewsTable = Schema::hasTable('film_reviews');
+        $hasGenreTable = Schema::hasTable('film_genre');
 
         if ($user) {
             // All logged-in users can see free films; subscribers see everything
             $baseQuery = Film::published();
+            if ($hasGenreTable) {
+                $baseQuery->with('genres');
+            }
             if ($hasReviewsTable) {
                 $baseQuery->withCount('reviews')->withAvg('reviews', 'rating');
             }
@@ -40,6 +44,9 @@ class PublicController extends Controller
                 ?? Film::published()->latest('published_at')->first();
 
             $top10Query = Film::published();
+            if ($hasGenreTable) {
+                $top10Query->with('genres');
+            }
             if ($hasReviewsTable) {
                 $top10Query->withCount('reviews')->withAvg('reviews', 'rating');
             }
@@ -66,22 +73,26 @@ class PublicController extends Controller
                 // Continue Watching
                 $continueWatching = WatchProgress::where('user_id', $user->id)
                     ->where('progress_percent', '<', 95)
-                    ->with('film')
+                    ->with($hasGenreTable ? 'film.genres' : 'film')
                     ->latest('last_watched_at')
                     ->take(6)
                     ->get()
                     ->filter(fn ($p) => $p->film && $p->film->status === 'published');
 
                 // User's My List
-                $watchlistFilms = $user->watchlistFilms()->published()->latest()->take(10)->get();
+                $watchlistQuery = $user->watchlistFilms()->published();
+                if ($hasGenreTable) {
+                    $watchlistQuery->with('genres');
+                }
+                $watchlistFilms = $watchlistQuery->latest()->take(10)->get();
             }
 
             // Group films by genre for Netflix rows
             $genres = Genre::orderBy('name')->pluck('name');
             foreach ($genres as $genreName) {
-                $genreFilms = $isSubscriber
-                    ? $allPublished->where('genre', $genreName)->take(8)
-                    : $allPublished->where('genre', $genreName)->where('access', 'free')->take(8);
+                $genreFilms = $allPublished
+                    ->filter(fn ($f) => $f->hasGenre($genreName) && ($isSubscriber || $f->access === 'free'))
+                    ->take(8);
                 if ($genreFilms->isNotEmpty()) {
                     $genresWithFilms->put($genreName, $genreFilms);
                 }
@@ -107,19 +118,34 @@ class PublicController extends Controller
 
     public function catalog(Request $r)
     {
+        $hasGenreTable = Schema::hasTable('film_genre');
         $q = Film::published();
+        if ($hasGenreTable) {
+            $q->with('genres');
+        }
 
         if ($r->filled('q')) {
             $keyword = trim($r->input('q'));
-            $q->where(function ($sub) use ($keyword) {
+            $q->where(function ($sub) use ($keyword, $hasGenreTable) {
                 $sub->where('title', 'like', "%{$keyword}%")
                     ->orWhere('genre', 'like', "%{$keyword}%")
                     ->orWhere('synopsis', 'like', "%{$keyword}%");
+                if ($hasGenreTable) {
+                    $sub->orWhereHas('genres', fn ($g) => $g->where('name', 'like', "%{$keyword}%"));
+                }
             });
         }
 
         if ($r->filled('genre')) {
-            $q->where('genre', $r->genre);
+            $genreFilter = $r->genre;
+            if ($hasGenreTable) {
+                $q->where(function ($sub) use ($genreFilter) {
+                    $sub->where('genre', $genreFilter)
+                        ->orWhereHas('genres', fn ($g) => $g->where('name', $genreFilter));
+                });
+            } else {
+                $q->where('genre', $genreFilter);
+            }
         }
 
         $hasReviewsTable = Schema::hasTable('film_reviews');
@@ -161,7 +187,11 @@ class PublicController extends Controller
     public function watchlist(Request $r)
     {
         $user = $r->user();
-        $films = $user->watchlistFilms()->published()->latest()->get();
+        $q = $user->watchlistFilms()->published();
+        if (Schema::hasTable('film_genre')) {
+            $q->with('genres');
+        }
+        $films = $q->latest()->get();
         $watchlistIds = $films->pluck('id')->all();
 
         return view('watchlist', [
@@ -237,7 +267,7 @@ class PublicController extends Controller
             'title' => $film->title,
             'slug' => $film->slug,
             'synopsis' => $film->synopsis,
-            'genre' => $film->genre ?? 'Film',
+            'genre' => $film->genreNames() ?: 'Film',
             'duration' => $film->formattedDuration(),
             'access' => $film->access,
             'match_rate' => $film->match_rate ?? 95,
@@ -256,17 +286,34 @@ class PublicController extends Controller
     {
         abort_unless($film->status === 'published' || $r->user()?->isAdmin(), 404);
 
+        $hasGenreTable = Schema::hasTable('film_genre');
+        if ($hasGenreTable) {
+            $film->load('genres');
+        }
+
         $user = $r->user();
         $inWatchlist = $user ? $user->isInWatchlist($film) : false;
         $progress = $user ? $user->getWatchProgress($film) : null;
-        $similar = Film::published()
-            ->where('id', '!=', $film->id)
-            ->where('genre', $film->genre)
-            ->take(6)
-            ->get();
+        $similarQuery = Film::published()->where('id', '!=', $film->id);
+        if ($hasGenreTable) {
+            $similarQuery->with('genres');
+            $genreIds = $film->genres->pluck('id')->all();
+            if (! empty($genreIds)) {
+                $similarQuery->whereHas('genres', fn ($g) => $g->whereIn('genres.id', $genreIds));
+            } else {
+                $similarQuery->where('genre', $film->genre);
+            }
+        } else {
+            $similarQuery->where('genre', $film->genre);
+        }
+        $similar = $similarQuery->take(6)->get();
 
         if ($similar->isEmpty()) {
-            $similar = Film::published()->where('id', '!=', $film->id)->take(6)->get();
+            $fallbackQuery = Film::published()->where('id', '!=', $film->id);
+            if ($hasGenreTable) {
+                $fallbackQuery->with('genres');
+            }
+            $similar = $fallbackQuery->take(6)->get();
         }
 
         $watchlistIds = $user ? $user->watchlistFilms()->pluck('films.id')->all() : [];
@@ -286,6 +333,10 @@ class PublicController extends Controller
         abort_unless($film->status === 'published' || $r->user()?->isAdmin(), 404);
         if (! $film->canBeWatchedBy($r->user())) {
             return redirect()->route('film', $film)->with('err', 'Film ini khusus pelanggan aktif.');
+        }
+
+        if (Schema::hasTable('film_genre')) {
+            $film->load('genres');
         }
 
         $user = $r->user();

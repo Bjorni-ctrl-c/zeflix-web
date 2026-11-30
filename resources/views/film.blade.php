@@ -26,8 +26,8 @@ $quality = $film->quality ?? '4K UHD';
         @if($film->formattedDuration())
           <span>{{ $film->formattedDuration() }}</span>
         @endif
-        @if($film->genre)
-          <span class="film-meta__genre">{{ $film->genre }}</span>
+        @if($film->genreNames())
+          <span class="film-meta__genre">{{ $film->genreNames() }}</span>
         @endif
         <span class="badge {{ $film->access === 'free' ? 'badge--free' : 'badge--premium' }}">
           {{ $film->access === 'free' ? 'Gratis' : 'Premium' }}
@@ -99,7 +99,7 @@ $quality = $film->quality ?? '4K UHD';
   <div class="film-specs-grid">
     <div class="spec-item">
       <span class="spec-label">Genre</span>
-      <span class="spec-value">{{ $film->genre ?? 'Umum' }}</span>
+      <span class="spec-value">{{ $film->genreNames() ?: 'Umum' }}</span>
     </div>
     <div class="spec-item">
       <span class="spec-label">Kualitas Gambar</span>

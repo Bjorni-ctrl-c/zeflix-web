@@ -32,7 +32,12 @@ class AdminController extends Controller
 
     public function index()
     {
-        return view('admin.films', ['films' => Film::latest()->get()]);
+        $q = Film::latest();
+        if (Schema::hasTable('film_genre')) {
+            $q->with('genres');
+        }
+
+        return view('admin.films', ['films' => $q->get()]);
     }
 
     public function create()
@@ -42,15 +47,22 @@ class AdminController extends Controller
 
     public function edit(Film $film)
     {
+        if (Schema::hasTable('film_genre')) {
+            $film->load('genres');
+        }
+
         return view('admin.film-form', ['film' => $film, 'genres' => Genre::orderBy('name')->get()]);
     }
 
     public function store(Request $r)
     {
         $payload = $this->data($r);
+        $genreNames = $payload['__genre_names'] ?? [];
+        unset($payload['__genre_names']);
 
         try {
             $film = Film::create($payload);
+            $this->syncGenres($film, $genreNames);
             if ($film->is_featured) {
                 Film::where('id', '!=', $film->id)->where('is_featured', true)->update(['is_featured' => false]);
             }
@@ -67,9 +79,12 @@ class AdminController extends Controller
     public function update(Request $r, Film $film)
     {
         $payload = $this->data($r, $film);
+        $genreNames = $payload['__genre_names'] ?? [];
+        unset($payload['__genre_names']);
 
         try {
             $film->update($payload);
+            $this->syncGenres($film, $genreNames);
             if ($film->is_featured) {
                 Film::where('id', '!=', $film->id)->where('is_featured', true)->update(['is_featured' => false]);
             }
@@ -196,6 +211,8 @@ class AdminController extends Controller
             'poster_url' => 'nullable|url|max:500',
             'poster_file' => 'nullable|image|mimes:jpg,jpeg,png,webp|extensions:jpg,jpeg,png,webp|max:4096',
             'genre' => 'nullable|string|max:80|exists:genres,name',
+            'genres' => 'nullable|array',
+            'genres.*' => 'string|max:80|exists:genres,name',
             'duration_minutes' => 'nullable|integer|min:0|max:1440',
             'duration_hours' => 'nullable|integer|min:0|max:24',
             'duration_minutes_part' => 'nullable|integer|min:0|max:1440',
@@ -214,6 +231,7 @@ class AdminController extends Controller
             'poster_file.mimes' => 'Format poster harus JPG, PNG, atau WebP.',
             'poster_file.max' => 'Ukuran file poster maksimal 4 MB.',
             'genre.exists' => 'Genre yang dipilih tidak ditemukan.',
+            'genres.*.exists' => 'Salah satu genre yang dipilih tidak ditemukan.',
             'duration_hours.integer' => 'Jam harus berupa angka.',
             'duration_hours.max' => 'Durasi jam maksimal 24.',
             'duration_minutes_part.max' => 'Menit maksimal 1440.',
@@ -221,6 +239,13 @@ class AdminController extends Controller
             'video_ref.required_if' => 'ID atau URL video wajib diisi jika status Published.',
             'rights_note.required_if' => 'Catatan hak penggunaan wajib diisi jika status Published.',
         ]);
+
+        $selectedGenres = $r->has('genres')
+            ? array_values(array_unique(array_filter($d['genres'] ?? [])))
+            : (filled($d['genre'] ?? null) ? [$d['genre']] : []);
+        $d['genre'] = $selectedGenres[0] ?? null;
+        $d['__genre_names'] = $selectedGenres;
+        unset($d['genres']);
 
         $secs = (int) ($d['duration_seconds'] ?? 0);
         if ($r->hasAny(['duration_hours', 'duration_minutes_part'])) {
@@ -270,5 +295,18 @@ class AdminController extends Controller
         }
 
         return $d;
+    }
+
+    private function syncGenres(Film $film, array $genreNames): void
+    {
+        if (! Schema::hasTable('film_genre')) {
+            return;
+        }
+
+        $ids = empty($genreNames)
+            ? []
+            : Genre::whereIn('name', $genreNames)->pluck('id')->all();
+
+        $film->genres()->sync($ids);
     }
 }
