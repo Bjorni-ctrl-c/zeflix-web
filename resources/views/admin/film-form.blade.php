@@ -33,16 +33,19 @@
       <label style="margin-bottom:.35rem;">Durasi Film <span class="field-hint">(Jam · Menit · Detik)</span></label>
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;">
         <label style="font-size:.78rem;font-weight:500;color:#bbb;">Jam
-          <input type="number" name="duration_hours" id="inp-dur-h" min="0" max="24" value="{{ old('duration_hours', $curHours) }}" required>
+          <input type="number" name="duration_hours" id="inp-dur-h" min="0" max="24" value="{{ old('duration_hours', $curHours) }}" placeholder="0">
         </label>
         <label style="font-size:.78rem;font-weight:500;color:#bbb;">Menit
-          <input type="number" name="duration_minutes_part" id="inp-dur-m" min="0" max="59" value="{{ old('duration_minutes_part', $curMinutes) }}" required>
+          <input type="number" name="duration_minutes_part" id="inp-dur-m" min="0" max="1440" value="{{ old('duration_minutes_part', $curMinutes) }}" placeholder="0">
         </label>
         <label style="font-size:.78rem;font-weight:500;color:#bbb;">Detik
-          <input type="number" name="duration_seconds" id="inp-dur-s" min="0" max="59" value="{{ old('duration_seconds', $curSeconds) }}">
+          <input type="number" name="duration_seconds" id="inp-dur-s" min="0" max="3599" value="{{ old('duration_seconds', $curSeconds) }}" placeholder="0">
         </label>
       </div>
       <span class="field-hint" id="dur-preview" style="display:block;margin-top:.35rem;"></span>
+      @error('duration_hours')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;display:block;">{{ $message }}</span>@enderror
+      @error('duration_minutes_part')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;display:block;">{{ $message }}</span>@enderror
+      @error('duration_seconds')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;display:block;">{{ $message }}</span>@enderror
     </div>
     <label>Akses<select name="access">@foreach(['premium','free'] as $o)<option value="{{ $o }}" @selected(old('access', $film->access)===$o)>{{ $o === 'free' ? 'Gratis' : 'Premium' }}</option>@endforeach</select>@error('access')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror</label>
     <label>Status<select name="status" id="inp-status">@foreach(['draft','published','hidden','archived'] as $o)<option value="{{ $o }}" @selected(old('status', $film->status)===$o)>{{ ucfirst($o) }}</option>@endforeach</select>@error('status')<span class="field-error" style="color:var(--netflix-red);font-size:.8rem;font-weight:600;">{{ $message }}</span>@enderror</label>
@@ -60,10 +63,11 @@
     const preview = document.getElementById('dur-preview');
     function updatePreview() {
       if (!preview) return;
+      const totalSec = (parseInt(h?.value || 0, 10) * 3600) + (parseInt(m?.value || 0, 10) * 60) + parseInt(s?.value || 0, 10);
+      const hv = Math.floor(totalSec / 3600);
+      const mv = Math.floor((totalSec % 3600) / 60);
+      const sv = totalSec % 60;
       const parts = [];
-      const hv = parseInt(h?.value || 0, 10);
-      const mv = parseInt(m?.value || 0, 10);
-      const sv = parseInt(s?.value || 0, 10);
       if (hv > 0) parts.push(hv + ' jam');
       if (mv > 0) parts.push(mv + ' menit');
       if (sv > 0) parts.push(sv + ' detik');

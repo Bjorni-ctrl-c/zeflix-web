@@ -109,8 +109,8 @@ class AdminController extends Controller
             'genre' => 'nullable|string|max:80|exists:genres,name',
             'duration_minutes' => 'nullable|integer|min:0|max:1440',
             'duration_hours' => 'nullable|integer|min:0|max:24',
-            'duration_minutes_part' => 'nullable|integer|min:0|max:59',
-            'duration_seconds' => 'nullable|integer|min:0|max:59',
+            'duration_minutes_part' => 'nullable|integer|min:0|max:1440',
+            'duration_seconds' => 'nullable|integer|min:0|max:3599',
             'access' => 'required|in:free,premium',
             'status' => 'required|in:draft,published,hidden,archived',
             'video_provider' => 'required|in:youtube,mp4,hls,r2',
@@ -127,21 +127,25 @@ class AdminController extends Controller
             'genre.exists' => 'Genre yang dipilih tidak ditemukan.',
             'duration_hours.integer' => 'Jam harus berupa angka.',
             'duration_hours.max' => 'Durasi jam maksimal 24.',
-            'duration_minutes_part.max' => 'Menit harus antara 0 hingga 59.',
-            'duration_seconds.max' => 'Detik harus antara 0 hingga 59.',
+            'duration_minutes_part.max' => 'Menit maksimal 1440.',
+            'duration_seconds.max' => 'Detik maksimal 3599.',
             'video_ref.required_if' => 'ID atau URL video wajib diisi jika status Published.',
             'rights_note.required_if' => 'Catatan hak penggunaan wajib diisi jika status Published.',
         ]);
 
+        $secs = (int) ($d['duration_seconds'] ?? 0);
         if ($r->hasAny(['duration_hours', 'duration_minutes_part'])) {
-            $d['duration_minutes'] = ((int) ($d['duration_hours'] ?? 0) * 60) + (int) ($d['duration_minutes_part'] ?? 0);
+            $mins = ((int) ($d['duration_hours'] ?? 0) * 60) + (int) ($d['duration_minutes_part'] ?? 0);
         } else {
-            $d['duration_minutes'] = (int) ($d['duration_minutes'] ?? 0);
+            $mins = (int) ($d['duration_minutes'] ?? 0);
         }
+        $mins += intdiv($secs, 60);
+        $d['duration_minutes'] = min($mins, 1440);
+        $secs = $secs % 60;
         unset($d['duration_hours'], $d['duration_minutes_part']);
 
         if (Schema::hasColumn('films', 'duration_seconds')) {
-            $d['duration_seconds'] = (int) ($d['duration_seconds'] ?? 0);
+            $d['duration_seconds'] = $secs;
         } else {
             unset($d['duration_seconds']);
         }
