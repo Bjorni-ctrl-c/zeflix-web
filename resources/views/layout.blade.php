@@ -984,8 +984,8 @@
       font-size: clamp(6rem, 8.5vw, 8.75rem);
       line-height: .82;
       font-weight: 900;
-      color: #141414;
-      -webkit-text-stroke: 3px #595959;
+      color: transparent;
+      -webkit-text-stroke: 2.5px #6b6b6b;
       margin-right: -20px;
       padding-bottom: 2.2rem;
       min-width: 54px;
@@ -1925,9 +1925,10 @@
 
       /* ---- Film Row Cards ---- */
       .row .film-card { flex-basis: 140px }
+      .row--top10 { gap: .65rem }
       .row--top10 .top10-item { flex: 0 0 auto }
       .top10-card { flex-basis: 130px !important; width: 130px }
-      .top10-rank { font-size: 4.5rem; margin-right: -14px; min-width: 40px; padding-bottom: 1.8rem }
+      .top10-rank { font-size: 4rem; -webkit-text-stroke: 1.5px #6b6b6b; margin-right: -10px; min-width: 34px; padding-bottom: 1.8rem }
       .slider-btn { display: none }
 
       /* ---- Layout Grids ---- */
