@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Film;
+use App\Models\FilmReport;
 use App\Models\Genre;
 use App\Models\Subscription;
 use App\Models\Transaction;
@@ -97,6 +98,28 @@ class AdminController extends Controller
     public function auditLogs()
     {
         return view('admin.audit-logs', ['rows' => AuditLog::with('user')->latest()->paginate(30)]);
+    }
+
+    public function reports()
+    {
+        return view('admin.reports', ['rows' => FilmReport::with(['film', 'user'])->latest()->paginate(30)]);
+    }
+
+    public function resolveReport(FilmReport $report)
+    {
+        $report->update(['status' => 'resolved']);
+        AuditLog::record('REPORT_RESOLVE', "Menandai laporan #{$report->id} selesai");
+
+        return back()->with('ok', 'Laporan ditandai selesai.');
+    }
+
+    public function destroyReport(FilmReport $report)
+    {
+        $id = $report->id;
+        $report->delete();
+        AuditLog::record('REPORT_DELETE', "Menghapus laporan #{$id}");
+
+        return back()->with('ok', 'Laporan dihapus.');
     }
 
     private function data(Request $r, ?Film $film = null): array

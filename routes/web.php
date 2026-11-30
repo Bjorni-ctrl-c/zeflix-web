@@ -24,6 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/film/{film:slug}/quick', [PublicController::class, 'quickView'])->name('film.quick');
     Route::get('/tonton/{film:slug}', [PublicController::class, 'watch'])->name('watch');
     Route::post('/tonton/{film:slug}/progress', [PublicController::class, 'updateProgress'])->name('watch.progress');
+    Route::post('/film/{film:slug}/lapor', [PublicController::class, 'reportFilm'])->middleware('throttle:10,1')->name('film.report');
 });
 
 Route::middleware('guest')->group(function () {
@@ -72,6 +73,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/transaksi', [AdminController::class, 'transactions'])->name('transactions');
     Route::get('/pengguna', [AdminController::class, 'users'])->name('users');
     Route::get('/log-audit', [AdminController::class, 'auditLogs'])->name('audit-logs');
+    Route::get('/laporan', [AdminController::class, 'reports'])->name('reports');
+    Route::patch('/laporan/{report}/selesai', [AdminController::class, 'resolveReport'])->name('reports.resolve');
+    Route::delete('/laporan/{report}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
     Route::resource('films', AdminController::class)->except(['show'])
         ->parameters(['films' => 'film'])
         ->names(['index' => 'films.index', 'create' => 'films.create', 'store' => 'films.store', 'edit' => 'films.edit', 'update' => 'films.update']);

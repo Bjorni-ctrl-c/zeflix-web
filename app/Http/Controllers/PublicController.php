@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Film;
+use App\Models\FilmReport;
 use App\Models\Genre;
 use App\Models\WatchProgress;
 use Illuminate\Http\JsonResponse;
@@ -273,5 +274,28 @@ class PublicController extends Controller
             'watchlistCount' => $u->watchlistFilms()->count(),
             'watchedCount' => $u->watchProgresses()->count(),
         ]);
+    }
+
+    public function reportFilm(Request $r, Film $film)
+    {
+        $d = $r->validate([
+            'category' => 'required|in:broken,audio,subtitle,feedback',
+            'message' => 'required|string|min:5|max:500',
+        ], [
+            'category.required' => 'Pilih kategori laporan atau masukan.',
+            'message.required' => 'Tuliskan keterangan atau ulasan Anda.',
+            'message.min' => 'Keterangan minimal 5 karakter.',
+            'message.max' => 'Keterangan maksimal 500 karakter.',
+        ]);
+
+        FilmReport::create([
+            'film_id' => $film->id,
+            'user_id' => $r->user()->id,
+            'category' => $d['category'],
+            'message' => trim($d['message']),
+            'status' => 'open',
+        ]);
+
+        return back()->with('ok', 'Terima kasih! Laporan / ulasan Anda sudah diterima tim Zeflix.');
     }
 }

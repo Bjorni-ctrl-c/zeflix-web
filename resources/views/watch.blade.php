@@ -65,6 +65,9 @@
       @if($film->formattedDuration())
       <span>{{ $film->formattedDuration() }}</span>
       @endif
+      <button type="button" class="btn btn--small btn--outline js-open-report" style="margin-left:auto;">
+        Laporkan Kendala / Masukan
+      </button>
     </div>
     @php
       $isLongSynopsis = mb_strlen((string) $film->synopsis) > 220 || substr_count((string) $film->synopsis, "\n") >= 2;
@@ -153,4 +156,5 @@
   });
 })();
 </script>
+@include('partials.report-modal')
 @endsection

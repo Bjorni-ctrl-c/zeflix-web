@@ -46,6 +46,11 @@ class Film extends Model
         return $this->hasMany(WatchProgress::class);
     }
 
+    public function reports(): HasMany
+    {
+        return $this->hasMany(FilmReport::class);
+    }
+
     public function canBeWatchedBy(?User $user): bool
     {
         if ($this->status !== 'published' && ! ($user && $user->isAdmin())) {

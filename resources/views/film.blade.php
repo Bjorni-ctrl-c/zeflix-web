@@ -74,6 +74,9 @@ $quality = $film->quality ?? '4K UHD';
           <span aria-hidden="true">{{ $inWatchlist ? '✓' : '＋' }}</span>
           {{ $inWatchlist ? 'Ada di Daftar Saya' : 'Tambah ke Daftar Saya' }}
         </button>
+        <button type="button" class="btn btn--outline js-open-report">
+          Laporkan / Masukan
+        </button>
         @endauth
       </div>
 
@@ -126,4 +129,5 @@ $quality = $film->quality ?? '4K UHD';
   </section>
   @endif
 </div>
+@include('partials.report-modal')
 @endsection
