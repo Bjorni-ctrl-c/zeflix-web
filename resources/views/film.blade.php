@@ -34,7 +34,15 @@ $quality = $film->quality ?? '4K UHD';
         </span>
       </div>
 
-      <p class="film-hero__synopsis">{{ $film->synopsis }}</p>
+      @php
+        $isLongSynopsis = mb_strlen((string) $film->synopsis) > 200 || substr_count((string) $film->synopsis, "\n") >= 2;
+      @endphp
+      <p id="film-hero-synopsis" class="film-hero__synopsis {{ $isLongSynopsis ? 'synopsis-clamp' : '' }}">{!! nl2br(e($film->synopsis)) !!}</p>
+      @if($isLongSynopsis)
+        <button type="button" class="synopsis-toggle js-synopsis-toggle" data-target="film-hero-synopsis" aria-expanded="false">Baca selengkapnya</button>
+      @else
+        <div style="margin-bottom: 1rem;"></div>
+      @endif
 
       <div class="film-hero__actions">
         @if($can)

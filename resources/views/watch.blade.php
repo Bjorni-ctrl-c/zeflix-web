@@ -66,7 +66,13 @@
       <span>{{ $film->formattedDuration() }}</span>
       @endif
     </div>
-    <p class="watch-synopsis">{{ $film->synopsis }}</p>
+    @php
+      $isLongSynopsis = mb_strlen((string) $film->synopsis) > 220 || substr_count((string) $film->synopsis, "\n") >= 2;
+    @endphp
+    <p id="watch-synopsis-text" class="watch-synopsis {{ $isLongSynopsis ? 'synopsis-clamp' : '' }}">{!! nl2br(e($film->synopsis)) !!}</p>
+    @if($isLongSynopsis)
+      <button type="button" class="synopsis-toggle js-synopsis-toggle" data-target="watch-synopsis-text" aria-expanded="false">Baca selengkapnya</button>
+    @endif
   </div>
 </section>
 

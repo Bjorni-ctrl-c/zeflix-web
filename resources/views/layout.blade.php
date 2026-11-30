@@ -1173,8 +1173,36 @@
       font-size: 1.05rem;
       line-height: 1.8;
       color: #d8d8d8;
-      margin: 0 0 2rem;
+      margin: 0 0 1rem;
     }
+    .synopsis-clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .synopsis-clamp.is-expanded {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+    .synopsis-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: none;
+      border: 0;
+      padding: .2rem 0;
+      margin: 0 0 1.4rem;
+      color: #fff;
+      font-size: .86rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--netflix-red);
+    }
+    .synopsis-toggle:hover { color: var(--netflix-red) }
     .film-hero__actions {
       display: flex;
       align-items: center;
@@ -2438,6 +2466,17 @@
         });
       });
     }
+
+    // --- Synopsis Read More / Less Toggle ---
+    document.addEventListener('click', function(e) {
+      const btn = e.target.closest('.js-synopsis-toggle');
+      if (!btn) return;
+      const target = document.getElementById(btn.dataset.target);
+      if (!target) return;
+      const expanded = target.classList.toggle('is-expanded');
+      btn.textContent = expanded ? 'Tampilkan lebih ringkas' : 'Baca selengkapnya';
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    });
 
     // --- Confirm-delete forms (film & genre) ---
     document.addEventListener('submit', function(e) {
