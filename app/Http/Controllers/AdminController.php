@@ -51,6 +51,9 @@ class AdminController extends Controller
 
         try {
             $film = Film::create($payload);
+            if ($film->is_featured) {
+                Film::where('id', '!=', $film->id)->where('is_featured', true)->update(['is_featured' => false]);
+            }
             AuditLog::record('FILM_CREATE', "Menerbitkan film baru '{$film->title}' (status: {$film->status})");
 
             return redirect()->route('admin.films.index')->with('ok', 'Film disimpan.');
@@ -67,6 +70,9 @@ class AdminController extends Controller
 
         try {
             $film->update($payload);
+            if ($film->is_featured) {
+                Film::where('id', '!=', $film->id)->where('is_featured', true)->update(['is_featured' => false]);
+            }
             AuditLog::record('FILM_UPDATE', "Memperbarui film '{$film->title}' (status: {$film->status})");
 
             return redirect()->route('admin.films.index')->with('ok', 'Film diperbarui.');
@@ -227,6 +233,7 @@ class AdminController extends Controller
         $secs = $secs % 60;
         unset($d['duration_hours'], $d['duration_minutes_part']);
 
+        $d['is_featured'] = $r->boolean('is_featured');
         if (Schema::hasColumn('films', 'duration_seconds')) {
             $d['duration_seconds'] = $secs;
         } else {
