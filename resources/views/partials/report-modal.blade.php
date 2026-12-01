@@ -1,7 +1,7 @@
 @auth
 <div id="js-report-modal" role="dialog" aria-modal="true" aria-labelledby="js-report-title"
      style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.82);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1rem;">
-  <div class="surface-card" style="background:#1a1a1a;border:1px solid rgba(229,9,20,0.4);border-radius:12px;padding:1.75rem;width:100%;max-width:460px;box-shadow:0 24px 60px rgba(0,0,0,0.9);">
+  <div class="surface-card" style="background:#181818;border:1px solid rgba(229,9,20,0.4);border-radius:12px;padding:1.75rem;width:100%;max-width:460px;box-shadow:0 24px 60px rgba(0,0,0,0.9);">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem;">
       <div>
         <p class="eyebrow" style="margin-bottom:.25rem;"><span class="eyebrow__line"></span> Ulasan &amp; Laporan</p>

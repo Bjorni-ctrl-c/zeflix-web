@@ -975,7 +975,7 @@
     }
 
     /* Top 10 Styled Row */
-    .row--top10 { gap: 1.1rem }
+    .row--top10 { gap: 1.65rem }
     .row--top10 .top10-item {
       display: flex;
       align-items: center;
@@ -1484,8 +1484,9 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
     .stat-card--accent {
-      background: radial-gradient(circle at 100% 0%, rgba(229, 9, 20, 0.22) 0%, var(--color-surface) 75%);
-      border-color: rgba(229, 9, 20, 0.4);
+      background: var(--color-surface);
+      border-color: rgba(229, 9, 20, 0.45);
+      border-left: 3px solid var(--netflix-red);
     }
     .stat-card__label { color: var(--color-text-muted); font-size: .82rem; font-weight: 500 }
     .stat-card strong {
@@ -1766,10 +1767,10 @@
       grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr);
       gap: 2rem;
       align-items: center;
-      border: 1px solid rgba(229, 9, 20, 0.35);
+      border: 1px solid rgba(229, 9, 20, 0.4);
       border-radius: var(--radius-md);
       padding: clamp(1.8rem, 4vw, 3rem);
-      background: radial-gradient(circle at 100% 0%, rgba(229, 9, 20, 0.15) 0%, #1a1a1a 70%);
+      background: var(--color-surface);
       margin-top: 3rem;
     }
     .subscription-panel__price {
@@ -1822,7 +1823,7 @@
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
       padding: clamp(1.5rem, 5vw, 3rem);
-      background: radial-gradient(circle at 100% 0%, rgba(229, 9, 20, 0.15) 0%, var(--color-surface) 60%);
+      background: var(--color-surface);
       box-shadow: var(--shadow-card);
     }
     .status-mark {
@@ -1927,7 +1928,7 @@
 
       /* ---- Film Row Cards ---- */
       .row .film-card { flex-basis: 140px }
-      .row--top10 { gap: .85rem }
+      .row--top10 { gap: 1.35rem }
       .row--top10 .top10-item { flex: 0 0 auto; gap: .25rem }
       .top10-card { flex-basis: 128px !important; width: 128px }
       .top10-rank { font-size: 3.1rem; -webkit-text-stroke: 1.5px #888; margin-right: 0; padding-bottom: 1.8rem }

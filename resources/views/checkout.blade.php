@@ -46,7 +46,7 @@
   </section>
 
   {{-- Right Card: Price & Payment Action --}}
-  <section class="surface-card" style="border-color: rgba(229, 9, 20, 0.4); background: radial-gradient(circle at 100% 0%, rgba(229, 9, 20, 0.15) 0%, var(--color-surface) 70%);">
+  <section class="surface-card" style="border-color: rgba(229, 9, 20, 0.45); background: var(--color-surface);">
     <div class="card-heading">
       <div>
         <p class="eyebrow"><span class="eyebrow__line"></span> Ringkasan Tagihan</p>
