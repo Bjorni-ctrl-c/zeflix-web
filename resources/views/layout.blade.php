@@ -2060,9 +2060,24 @@
       /* Mobile nav search hidden on tiny screens */
       .nav-search { display: none }
     }
+
+    #js-nav-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: var(--netflix-red);
+      box-shadow: 0 0 8px rgba(229, 9, 20, 0.7);
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: width .25s ease, opacity .2s ease;
+    }
   </style>
 </head>
 <body class="{{ request()->routeIs('catalog') ? 'page-catalog' : '' }}">
+  <div id="js-nav-progress" aria-hidden="true"></div>
   <a class="sr-only" href="#main-content">Lewati ke konten</a>
 
   {{-- Netflix Sticky Header --}}
@@ -2356,6 +2371,7 @@
 
     async function openQuickView(slug) {
       if (!slug) return;
+      if (window.zeflixLoader) window.zeflixLoader.start();
       try {
         const res = await fetch(`/film/${slug}/quick`, {
           headers: { 'Accept': 'application/json' }
@@ -2392,6 +2408,8 @@
         modalBackdrop.setAttribute('aria-hidden', 'false');
       } catch (err) {
         // error
+      } finally {
+        if (window.zeflixLoader) window.zeflixLoader.done();
       }
     }
 
@@ -2522,9 +2540,68 @@
         msg:     msg,
         okLabel: 'Ya, Hapus',
         danger:  true,
-        onOk:    () => form.submit(),
+        onOk:    () => {
+          if (window.zeflixLoader) window.zeflixLoader.start();
+          form.submit();
+        },
       });
     });
+
+    // --- Global Navigation & Form Submit Loading Bar ---
+    (function() {
+      const bar = document.getElementById('js-nav-progress');
+      let timer = null;
+      function start() {
+        if (!bar) return;
+        clearTimeout(timer);
+        bar.style.opacity = '1';
+        bar.style.width = '35%';
+        timer = setTimeout(() => { bar.style.width = '78%'; }, 220);
+      }
+      function done() {
+        if (!bar) return;
+        clearTimeout(timer);
+        bar.style.width = '100%';
+        setTimeout(() => {
+          bar.style.opacity = '0';
+          setTimeout(() => { bar.style.width = '0'; }, 200);
+        }, 140);
+      }
+      window.zeflixLoader = { start, done };
+
+      document.addEventListener('click', function(e) {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest('a[href]');
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || a.target === '_blank' || a.hasAttribute('download')) return;
+        if (a.classList.contains('js-quick-view') || a.classList.contains('js-watchlist-toggle')) return;
+        start();
+      });
+
+      document.addEventListener('submit', function(e) {
+        if (e.defaultPrevented) return;
+        const form = e.target;
+        if (!form || form.hasAttribute('data-confirm') || form.id === 'logout-form') return;
+        start();
+        const btn = form.querySelector('button[type="submit"], button:not([type])');
+        if (btn && !btn.disabled) {
+          btn.dataset.origText = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Memproses...';
+        }
+      });
+
+      window.addEventListener('beforeunload', start);
+      window.addEventListener('pageshow', function() {
+        done();
+        document.querySelectorAll('button[data-orig-text]').forEach(btn => {
+          btn.disabled = false;
+          btn.textContent = btn.dataset.origText;
+          delete btn.dataset.origText;
+        });
+      });
+    })();
   </script>
 </body>
 </html>
